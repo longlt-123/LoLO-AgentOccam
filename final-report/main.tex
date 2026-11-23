@@ -1,0 +1,196 @@
+\documentclass{uetgraduation}
+
+% Một trang bìa theo note.md (bỏ phần phụ bìa của template).
+\makeatletter
+\renewcommand\makecovers{%
+    \begin{coverpage}
+        \centering
+        \setfontsize{12pt}\textbf{ĐẠI HỌC QUỐC GIA HÀ NỘI}\par
+        \textbf{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}\par
+        \vspace{2cm}\includegraphics[scale=0.6]{UET logo.pdf}\par
+        \vspace{0.5cm}\setfontsize{14pt}\textbf{\@meta@studentname}\par
+        \vspace{1.5cm}\setfontsize{18pt}\textbf{\MakeUppercase{\@meta@title}}\par
+        \vspace{2cm}\setfontsize{14pt}\textbf{\MakeUppercase{\@meta@documenttype}}\par
+        \textbf{Ngành: \@meta@major}\par
+        \vfill\setfontsize{12pt}\textbf{HÀ NỘI -- \@meta@year}\par
+    \end{coverpage}
+}
+\renewcommand\listoffigures{\begin{contentlistingsection}{Danh mục hình vẽ}\@starttoc{lof}\end{contentlistingsection}}
+\renewcommand\listoftables{\begin{contentlistingsection}{Danh mục bảng biểu}\@starttoc{lot}\end{contentlistingsection}}
+\makeatother
+% Chỉ liệt kê chương để mục lục nằm trong trang 4; đổi thành 3 để hiện mục con.
+\setcounter{tocdepth}{1}
+
+\begin{document}
+\studentname{Lê Thành Long\\Nguyễn Đức Khiêm\\Vũ Trí Sơn}
+
+\title{AgentOccam }
+\documenttype{Báo cáo cuối kì học phần Các vấn đề hiện đại trong KHMT}
+\major{Khoa học máy tính}
+\year{2026}
+\supervisor{TS. Nguyễn Đức Anh}
+\makecovers
+
+\begin{preamble}{Lời nói đầu}
+Báo cáo được thực hiện trong học phần Các vấn đề hiện đại trong khoa học
+máy tính, tập trung trình bày và tìm hiểu bài báo AgentOccam. Báo cáo được
+tổ chức thành năm chương: đặt vấn đề, các nghiên cứu liên quan, phương pháp,
+thực nghiệm và thảo luận. Nếu nhóm thực hiện cải tiến, phương pháp và kết quả
+cải tiến sẽ được trình bày trong phụ lục.
+
+[Cần bổ sung: lý do lựa chọn bài báo, mục tiêu, phạm vi thực hiện và đóng góp
+thực tế của từng thành viên.]
+\end{preamble}
+
+\begin{preamble}{Lời cam đoan}
+% Nhóm cần tự viết và xác nhận nội dung này theo đúng quá trình thực hiện.
+[Cần bổ sung: lời cam đoan của nhóm về tính trung thực của báo cáo, nguồn
+tài liệu tham khảo, nguồn mã và kết quả thực nghiệm; khai báo việc sử dụng
+AI nếu có.]
+
+[Cần bổ sung: xác nhận của nhóm về việc hiểu và có thể giải thích mọi nội
+dung, thuật ngữ, mã nguồn và kết quả trình bày trong báo cáo. Theo yêu cầu
+học phần, cần làm rõ quy định nhận 0 điểm khi sử dụng AI hoặc trình bày
+nội dung mà nhóm không hiểu.]
+
+% Các danh mục được cập nhật từ tiêu đề, hình và bảng trong báo cáo.
+% Biên dịch ít nhất hai lần để cập nhật mục lục và số trang.
+\makeatletter
+\renewcommand{\listoffigures}{%
+  \begin{contentlistingsection}{Danh mục hình vẽ}\@starttoc{lof}\end{contentlistingsection}}
+\renewcommand{\listoftables}{%
+  \begin{contentlistingsection}{Danh mục bảng biểu}\@starttoc{lot}\end{contentlistingsection}}
+\makeatother
+\begin{contentlisting}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\begin{contentlistingsection}{Thuật ngữ và từ viết tắt}
+\noindent
+\begin{tabular}{@{}p{0.18\textwidth}p{0.36\textwidth}p{0.38\textwidth}@{}}
+\textbf{Từ viết tắt} & \textbf{Tên đầy đủ} & \textbf{Nghĩa tiếng Việt} \\
+\hline
+AI & Artificial Intelligence & Trí tuệ nhân tạo \\
+\end{tabular}
+
+\vspace{0.5cm}
+[Cần bổ sung: các thuật ngữ và từ viết tắt thực sự sử dụng trong báo cáo;
+đối chiếu cách gọi với bài báo gốc.]
+\end{contentlistingsection}
+\end{contentlisting}
+
+\chapter{Đặt vấn đề}
+% Yêu cầu: tối thiểu 4 mặt; triển khai theo sáu ý trong note.md.
+\section{Bối cảnh và ý nghĩa của bài toán}
+[Cần bổ sung: bối cảnh, bài toán mà AgentOccam giải quyết và ý nghĩa của bài toán.]
+
+\section{Các giải pháp hiện có}
+[Cần bổ sung: các hướng giải quyết đã có, kèm trích dẫn nguồn.]
+
+\section{Hạn chế của các giải pháp hiện có}
+[Cần bổ sung: hạn chế cụ thể và động cơ nghiên cứu của bài báo.]
+
+\section{Giải pháp được nhóm tác giả đề xuất}
+[Cần bổ sung: ý tưởng chính và đóng góp của các tác giả AgentOccam.]
+
+\section{Tóm tắt kết quả thực nghiệm}
+[Cần bổ sung: kết quả nổi bật, phân biệt kết quả trong bài báo và kết quả
+nhóm tự tái hiện.]
+
+\section{Cấu trúc báo cáo}
+Chương 2 trình bày các nghiên cứu liên quan theo từng nhóm hướng tiếp cận.
+Chương 3 giải thích phương pháp và ví dụ minh họa. Chương 4 trình bày
+câu hỏi nghiên cứu, cấu hình, quá trình cài đặt và kết quả thực nghiệm.
+Chương 5 thảo luận các hạn chế của giải pháp. Phụ lục dành cho các cải tiến
+nếu nhóm thực hiện.
+
+\chapter{Các nghiên cứu liên quan}
+% Yêu cầu: 3--4 mặt; trình bày từ tổng quan đến từng nhóm nghiên cứu.
+\section{Tổng quan các hướng nghiên cứu}
+[Cần bổ sung: tiêu chí phân nhóm các công trình liên quan đến AgentOccam.]
+
+\section{Các nhóm nghiên cứu liên quan}
+% Thêm các mục con và đặt tên theo những hướng nghiên cứu thực tế.
+[Cần bổ sung: với mỗi nhóm nghiên cứu, trình bày ý tưởng chung, các công
+trình tiêu biểu, điểm mạnh, hạn chế và lý do liên quan đến bài báo đang xét.]
+
+\section{So sánh và vị trí của phương pháp được nghiên cứu}
+[Cần bổ sung: đối chiếu các hướng tiếp cận và làm rõ điểm khác biệt của AgentOccam.]
+
+\chapter{Phương pháp}
+\section{Tổng quan phương pháp}
+[Cần bổ sung: sơ đồ hoặc thuật toán tổng quan, đầu vào, đầu ra và lời giải
+thích luồng xử lý.]
+% Mẫu của lớp tài liệu này: \begin{figure}{Tên hình} ... \end{figure}.
+
+\section{Các thành phần của phương pháp}
+% Yêu cầu: phần giải thích các thành phần tối thiểu 5 mặt.
+% Thêm các mục con tương ứng với từng thành phần trong hình hoặc thuật toán.
+[Cần bổ sung: giải thích từng thành phần, cơ chế hoạt động, vai trò và
+mối liên hệ với các thành phần còn lại; đối chiếu với mã nguồn.]
+
+\section{Ví dụ minh họa}
+[Cần bổ sung: một ví dụ cụ thể, diễn giải từng bước từ đầu vào đến đầu ra.]
+
+\chapter{Thực nghiệm}
+\section{Câu hỏi nghiên cứu}
+[Cần bổ sung: các câu hỏi nghiên cứu và phép đo dùng để trả lời từng câu hỏi.]
+
+\section{Cấu hình thực nghiệm}
+\subsection{Bộ dữ liệu}
+[Cần bổ sung: nguồn, đặc điểm, cách chia dữ liệu và quy trình tiền xử lý nếu có.]
+
+\subsection{Các phương pháp đối sánh}
+[Cần bổ sung: các baseline, nguồn mã và điều kiện so sánh.]
+
+\subsection{Cấu hình tham số}
+[Cần bổ sung: tham số, phiên bản mô hình, phần cứng, phần mềm và cách bảo đảm
+thí nghiệm có thể tái lập.]
+
+\section{Cài đặt và tái hiện}
+[Cần bổ sung: nguồn mã, phiên bản, các bước cài đặt, lệnh chạy, cách kiểm
+chứng kết quả và những khác biệt so với thiết lập của bài báo.]
+
+\section{Trả lời các câu hỏi nghiên cứu}
+[Cần bổ sung: bảng hoặc hình kết quả cho từng câu hỏi, phân tích số liệu
+và đối chiếu với kết quả bài báo. Không trình bày số liệu chưa kiểm chứng
+như kết quả nhóm đã thực hiện.]
+% Mẫu của lớp tài liệu này: \begin{table}{Tên bảng} ... \end{table}.
+
+\chapter{Thảo luận}
+% Yêu cầu: phân tích hạn chế giải pháp tối thiểu 2 mặt.
+\section{Hạn chế của giải pháp}
+[Cần bổ sung: các giả định, trường hợp thất bại, giới hạn áp dụng và chi phí
+thực hiện; dẫn chứng từ bài báo hoặc thực nghiệm.]
+
+\section{Hạn chế của quá trình tái hiện}
+[Cần bổ sung: giới hạn về dữ liệu, tài nguyên, thiết lập và mức độ ảnh hưởng
+đến độ tin cậy của kết quả.]
+
+\section{Hướng phát triển}
+[Cần bổ sung: hướng khắc phục các hạn chế; phân biệt đề xuất với cải tiến
+đã được triển khai và kiểm chứng.]
+
+\begin{thebibliography}{99}
+\begin{bibsection}{Tiếng Anh}
+% Thêm \bibitem{nhan} với thông tin đã kiểm chứng; dùng \cite{nhan} trong nội dung.
+% Cần có bài báo AgentOccam và các công trình được thảo luận ở Chương 2.
+\end{bibsection}
+\end{thebibliography}
+
+% Chỉ giữ phụ lục dưới đây nếu nhóm thực sự có cải tiến.
+\appendix
+\chapter{Cải tiến phương pháp}
+\section{Vấn đề cần cải tiến}
+[Cần bổ sung nếu có cải tiến: vấn đề cụ thể và bằng chứng cho thấy cần cải tiến.]
+
+\section{Phương pháp cải tiến}
+[Cần bổ sung nếu có cải tiến: ý tưởng, thay đổi trong phương pháp và mã nguồn.]
+
+\section{Kết quả và đánh giá cải tiến}
+[Cần bổ sung nếu có cải tiến: số liệu so sánh trước và sau cải tiến trong
+cùng điều kiện, cùng phân tích mức độ cải thiện.]
+
+
+\end{document}
