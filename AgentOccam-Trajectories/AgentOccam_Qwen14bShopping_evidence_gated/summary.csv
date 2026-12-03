@@ -19,7 +19,7 @@ config_files/tasks/126.json,126,qwen3-14b,AgentOccam,AgentOccam_Qwen14bShopping_
 config_files/tasks/141.json,141,qwen3-14b,AgentOccam,AgentOccam_Qwen14bShopping_evidence_gated/141.json,True,0.0,0.0,3,evidence_gated,0,117.7802,
 config_files/tasks/142.json,142,qwen3-14b,AgentOccam,AgentOccam_Qwen14bShopping_evidence_gated/142.json,True,0.0,0.0,4,evidence_gated,0,166.9674,
 config_files/tasks/143.json,143,qwen3-14b,AgentOccam,AgentOccam_Qwen14bShopping_evidence_gated/143.json,True,0.0,0.0,4,evidence_gated,0,150.6776,
-config_files/tasks/144.json,144,qwen3-14b,AgentOccam,AgentOccam_Qwen14bShopping_evidence_gated/144.json,True,0.0,0.0,4,evidence_gated,0,157.9783,
+config_files/tasks/144.json,144,qwen3-14b,AgentOccam,AgentOccam_Qwen14bShopping_evidence_gated/144.json,True,1.0,1.0,4,evidence_gated,0,157.9783,
 config_files/tasks/145.json,145,qwen3-14b,AgentOccam,AgentOccam_Qwen14bShopping_evidence_gated/145.json,True,0.0,0.0,1,evidence_gated,0,69.2655,
 config_files/tasks/146.json,146,qwen3-14b,AgentOccam,AgentOccam_Qwen14bShopping_evidence_gated/146.json,True,0.0,0.0,3,evidence_gated,0,145.7104,
 config_files/tasks/147.json,147,qwen3-14b,AgentOccam,AgentOccam_Qwen14bShopping_evidence_gated/147.json,True,1.0,1.0,14,evidence_gated,0,1848.4577,
