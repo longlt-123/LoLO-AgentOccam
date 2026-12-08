@@ -22,3 +22,12 @@ __pycache__/
 
 # Docker images
 *.tar
+# LaTeX build files
+*.aux
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.toc
+*.out
+*.synctex.gz
