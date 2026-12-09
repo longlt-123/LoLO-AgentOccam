@@ -1,11 +1,12 @@
 \contentsline {a@table}{\numberline {3.1.}{\ignorespaces Không gian hành động của WebArena và AgentOccam}}{7}{}%
-\contentsline {a@table}{\numberline {4.1.}{\ignorespaces Thành phần của các agent web dựa trên LLM}}{13}{}%
-\contentsline {a@table}{\numberline {4.2.}{\ignorespaces Chi phí khi tái hiện AgentOccam với Qwen3-14B trên 60 tác vụ Shopping}}{14}{}%
-\contentsline {a@table}{\numberline {4.3.}{\ignorespaces SR theo template khi tái hiện với Qwen3-14B}}{14}{}%
-\contentsline {a@table}{\numberline {4.4.}{\ignorespaces SR (\%) trên WebArena}}{15}{}%
-\contentsline {a@table}{\numberline {4.5.}{\ignorespaces Ablation trên WebArena (SR \%, token quan sát mỗi bước, số bước mỗi tác vụ)}}{15}{}%
-\contentsline {a@table}{\numberline {4.6.}{\ignorespaces SR (\%) khi kết hợp AgentOccam với chiến lược khác}}{16}{}%
-\contentsline {a@table}{\numberline {5.1.}{\ignorespaces Average observation tokens per step across WebArena sites. We use the \textsc {GPT2} tokenizer from \textsc {HuggingFace} (Radford et al., 2019).}}{17}{}%
-\contentsline {a@table}{\numberline {5.2.}{\ignorespaces The success rate (SR) of \textsc {AgentOccam}'s ablation study with models \textsc {GPT-4-Turbo} and \textsc {Gemini-1.5-Flash} on the WebArena's development set.}}{19}{}%
+\contentsline {a@table}{\numberline {4.1.}{\ignorespaces Thành phần của các agent web dựa trên LLM}}{12}{}%
+\contentsline {a@table}{\numberline {4.2.}{\ignorespaces Chi phí khi tái hiện AgentOccam với Qwen3-14B trên 60 tác vụ Shopping}}{13}{}%
+\contentsline {a@table}{\numberline {4.3.}{\ignorespaces SR theo template khi tái hiện với Qwen3-14B}}{13}{}%
+\contentsline {a@table}{\numberline {4.4.}{\ignorespaces SR (\%) trên WebArena}}{14}{}%
+\contentsline {a@table}{\numberline {4.5.}{\ignorespaces Ablation trên WebArena (SR \%, token quan sát mỗi bước, số bước mỗi tác vụ)}}{14}{}%
+\contentsline {a@table}{\numberline {4.6.}{\ignorespaces SR (\%) khi kết hợp AgentOccam với chiến lược khác}}{15}{}%
+\contentsline {a@table}{\numberline {5.1.}{\ignorespaces Average observation tokens per step across WebArena sites. We use the \textsc {GPT2} tokenizer from \textsc {HuggingFace} (Radford et al., 2019).}}{16}{}%
+\contentsline {a@table}{\numberline {5.2.}{\ignorespaces The success rate (SR) of \textsc {AgentOccam}'s ablation study with models \textsc {GPT-4-Turbo} and \textsc {Gemini-1.5-Flash} on the WebArena's development set.}}{18}{}%
 \contentsline {a@table}{\numberline {5.3.}{\ignorespaces Success rate (SR) of \textsc {AgentOccam} combined with agent strategies on WebArena.}}{19}{}%
 \contentsline {a@table}{\numberline {A.1.}{\ignorespaces Kết quả của Qwen3-14B trên cùng 60 tác vụ Shopping}}{22}{}%
+\contentsline {a@table}{\numberline {A.2.}{\ignorespaces SR theo template của Qwen3-14B với StopGuard}}{23}{}%

@@ -1,13 +1,17 @@
 \documentclass{uetgraduation}
 \usepackage{array}
 \usepackage{url}
-\usepackage{fvextra}
+\usepackage{listings}
 \usepackage{longtable}
 \usepackage{amssymb}
-% Times New Roman không có chữ bb và nhiều kí hiệu toán: lấy từ TeX Gyre Termes Math.
-\mathfont[bb,symbols,extsymbols,delimiters,bigops]{TeX Gyre Termes Math}
+% Dùng Cambria Math khi máy thiếu phông TeX Gyre Termes Math.
+\IfFontExistsTF{TeX Gyre Termes Math}
+  {\mathfont[bb,symbols,extsymbols,delimiters,bigops]{TeX Gyre Termes Math}}
+  {\mathfont[bb,symbols,extsymbols,delimiters,bigops]{Cambria Math}}
 % Khối mã/ví dụ đầu ra của agent (Chương 3).
-\DefineVerbatimEnvironment{codeblock}{Verbatim}{fontsize=\footnotesize,frame=single,framesep=2mm,xleftmargin=0mm,breaklines=true,breakanywhere=true}
+\lstnewenvironment{codeblock}
+  {\lstset{basicstyle=\footnotesize\ttfamily,frame=single,framesep=2mm,
+    breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}}{}
 \usepackage{booktabs}
 \graphicspath{{./images/}}
 
@@ -459,8 +463,8 @@ Mã nguồn và quỹ đạo của bài báo được công bố tại \url{http
 \textbf{Tái hiện của nhóm:} Nhóm chạy lại AgentOccam từ mã nguồn công bố, nhưng thay GPT-4-Turbo bằng mô hình mã nguồn mở Qwen3-14B. Cấu hình như sau:
 \begin{itemize}
 \item \textbf{Môi trường web:} site Shopping của WebArena, chạy bằng Docker trên máy cá nhân.
-\item \textbf{Mô hình:} Qwen3-14B-AWQ được phục vụ bằng vLLM qua API tương thích OpenAI, trên một GPU RTX 3090 24 GB thuê từ Vast.ai; độ dài ngữ cảnh tối đa 16{,}384 token. AgentOccam trên máy cá nhân gọi tới mô hình qua SSH tunnel.
-\item \textbf{Agent:} giữ nguyên cấu hình AgentOccam đầy đủ (hành động click, type, go\_back, note, stop, branch, prune; pivotal node; lịch sử 3 bước gần nhất); tối đa 20 bước mỗi tác vụ.
+\item \textbf{Mô hình:} Qwen3-14B được phục vụ bằng vLLM qua API tương thích OpenAI, trên một GPU RTX 3090 24 GB thuê từ Vast.ai; độ dài ngữ cảnh tối đa 16{,}384 token. AgentOccam trên máy cá nhân gọi tới mô hình qua SSH tunnel.
+\item \textbf{Agent:} giữ nguyên cấu hình AgentOccam đầy đủ (hành động click, type, go\_back, note, stop, branch, prune; pivotal node; lịch sử 3 bước gần nhất); tối đa 15 bước mỗi tác vụ.
 \item \textbf{Tập tác vụ:} 60 tác vụ Shopping của WebArena, thuộc 16 template, chấm bằng bộ đánh giá của WebArena.
 \end{itemize}
 
@@ -577,17 +581,13 @@ AgentOccam & 43.1 & 40.6 & 45.6 & 37.8 & 46.8 & 61.3 & 14.6 \\
 Thêm chiến lược viết tay của SteP giúp ở tác vụ phù hợp nhưng gây nhiễu ở tác vụ khác, làm SR giảm 2.0 điểm. Thêm một LLM giám khảo chọn hành động trong nhiều ứng viên nâng SR lên 45.7\%, tăng ở mọi site. Như vậy, căn chỉnh quan sát và hành động bổ trợ tốt cho chiến lược tổng quát, còn chiến lược riêng cho tác vụ có thể làm giảm khả năng tổng quát hoá.
 
 \chapter{Thảo luận}
-\begingroup
-% Mỗi tiêu đề mục gọi lại \normalsize cho phần thân bài.
-\renewcommand{\normalsize}{\setfontsize{10pt}}
-\normalsize
 Ở mỗi bước duyệt web, AgentOccam cung cấp cho LLM một tập thao tác thu gọn, bản mô tả trang hiện tại và những thông tin được giữ lại từ các bước trước. Mô hình dựa vào đó để chọn hành động tiếp theo.
 
 \begin{figure}[htbp]{AgentPrompt: Mô tả cách AgentOccam cung cấp thông tin cho LLM.} % [htbp] để LaTeX tự tối ưu vị trí; đổi thành [H] nếu muốn ép đứng đúng chỗ
     \centering
     % Nếu đã dùng \graphicspath ở trên, chỉ cần ghi tên file: ten_anh.png
     % Nếu không dùng \graphicspath, ghi đường dẫn tương đối: images/ten_anh.png
-    \includegraphics[width=0.8\textwidth]{AgentPrompt.png}
+    \includegraphics[width=0.8\textwidth]{./arXiv/Figures/fig_agent_prompt.pdf}
     \label{fig:nhan_anh}
 \end{figure}
 
@@ -656,8 +656,28 @@ Bước rút gọn làm độ dài quan sát trung bình giảm từ 3\,376,2 xu
 2\,891,1 token mỗi bước[Bảng 5.1, cột \textit{All}].
 Tuy nhiên, ở tác vụ GitLab số~394, tác giả ghi nhận tác tử bỏ qua một
 cách giải đơn giản hơn sau thay đổi này~\cite[mục~5, câu hỏi~2(iii),
-tr.~9]{yang-agentoccam}. Vì vậy, ngoài độ dài văn bản, cần xét xem cách
-trình bày mới có giúp mô hình nhận ra thao tác phù hợp hay không.
+tr.~9]{yang-agentoccam}. 
+
+Tác giả không giải thích rõ chuyện gì đã xảy ra ở tác vụ số~394, nhưng có thể giả định trường hợp xảy ra như sau:
+Trước khi rút gọn, mô tả trang cho thấy nút \textit{Fork} thuộc nhóm thao tác của kho đang mở:
+
+\begin{codeblock}
+Kho hien tai: 2019-nCov
+  Thao tac tren kho:
+    [18] Star
+    [19] Fork
+    [20] Menu
+\end{codeblock}
+
+Tác tử có thể chọn ngay \textit{click [19]} để bắt đầu tạo bản fork.
+Sau khi rút gọn, giả sử mô hình chỉ còn thấy:
+
+\begin{codeblock}
+2019-nCov | [18] Star | [19] Fork | [20] Menu
+\end{codeblock}
+
+Nút \textit{[19] Fork} vẫn ở đó, nhưng dòng “Thao tác trên kho” đã mất. Tác tử có thể hiểu Fork là liên kết xem các bản fork hiện có, rồi bấm \textit{[20] Menu} để tìm lệnh tạo bản fork mới. Đó là ý “bỏ qua cách giải đơn giản hơn”: tác tử có sẵn nút cần bấm, nhưng lại đi tìm chính thao tác ấy ở chỗ khác.
+Vì vậy, ngoài độ dài văn bản, cần xét xem cách trình bày mới có giúp mô hình nhận ra thao tác phù hợp hay không.
 
 \section{Chọn lọc lịch sử và quản lý kế hoạch}
 
@@ -758,8 +778,6 @@ Lượt đánh giá thêm cho phép cân nhắc một phương án mà tác tử
 qua nếu phải chọn ngay. Lợi ích đó vẫn phụ thuộc vào tập ứng viên: nếu
 danh sách thiếu thao tác cần thiết ở bước hiện tại, bộ đánh giá cũng chỉ
 có thể chọn trong các phương án còn lại.
-
-\par\endgroup
 
 \begin{thebibliography}{99}
 \begin{bibsection}{Tiếng Anh}
@@ -866,5 +884,31 @@ tác tử hết ngân sách sau 16 bước và vẫn thất bại.
 Hai trường hợp này cho thấy lợi ích và chi phí của việc yêu cầu thêm
 bằng chứng. Lịch sử đầy đủ giúp sửa câu trả lời ở tác vụ~117, còn việc
 lặp lại một đề xuất nhưng LLM không thể suy luận thêm và thiếu căn cứ có thể dẫn đến hành động lòng vòng và tiêu hết số bước ở tác vụ~191.
+
+\begin{table}[!htbp]{SR theo template của Qwen3-14B với StopGuard}\label{tab:stopguard-template}
+\centering
+\footnotesize
+\begin{tabular}{p{0.70\textwidth}rr}
+\hline
+\textbf{Template} & \textbf{Thành công} & \textbf{SR (\%)} \\ \hline
+List out reviewers, if exist, who mention about \{\{description\}\} & 6/6 & 100.0 \\
+Tell me the total cost of my latest \{\{status\}\} order? & 4/5 & 80.0 \\
+Get the order number of my most recent \{\{status\}\} order & 3/5 & 60.0 \\
+What are the main criticisms of this product? Please extract the relevant sentences. & 3/5 & 60.0 \\
+I want to browse the products in the \{\{category\}\} category & 2/2 & 100.0 \\
+I have a lot of Nintendo Switch game cards now, help me find the best storage option to fit all \{\{num\}\} cards & 2/5 & 40.0 \\
+Today is 6/12/2023. Tell me how many fulfilled orders I have \{\{period\}\}, and the total amount of money I spent. & 3/5 & 60.0 \\
+What is the price range for products from \{\{brand\}\}? & 2/5 & 40.0 \\
+What is the \{\{option\}\} configuration of the \{\{product\}\} I bought \{\{time\}\} & 3/5 & 60.0 \\
+What is the price range of \{\{product\}\} in the One Stop Market? & 1/3 & 33.3 \\
+How much I spent on \{\{category\}\} shopping during \{\{time\}\} & 1/5 & 20.0 \\
+I am doing a market survey for one stop market, show me the most expensive product from \{\{product\_category\}\} category & 1/5 & 20.0 \\
+What do customers say about \{\{product\_type\}\} from \{\{manufature\}\} & 1/1 & 100.0 \\
+3 template còn lại, mỗi template 1 tác vụ & 3/3 & 100.0 \\
+\hline
+\textbf{Tổng} & \textbf{35/60} & \textbf{58.33} \\
+\hline
+\end{tabular}
+\end{table}
 
 \end{document}
