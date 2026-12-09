@@ -1,4 +1,6 @@
 \documentclass{uetgraduation}
+\usepackage{booktabs}
+\graphicspath{{./images/}}
 
 % Một trang bìa theo note.md (bỏ phần phụ bìa của template).
 \makeatletter
@@ -160,38 +162,294 @@ như kết quả nhóm đã thực hiện.]
 % Mẫu của lớp tài liệu này: \begin{table}{Tên bảng} ... \end{table}.
 
 \chapter{Thảo luận}
-% Yêu cầu: phân tích hạn chế giải pháp tối thiểu 2 mặt.
-\section{Hạn chế của giải pháp}
-[Cần bổ sung: các giả định, trường hợp thất bại, giới hạn áp dụng và chi phí
-thực hiện; dẫn chứng từ bài báo hoặc thực nghiệm.]
+\begingroup
+% Mỗi tiêu đề mục gọi lại \normalsize cho phần thân bài.
+\renewcommand{\normalsize}{\setfontsize{10pt}}
+\normalsize
+Ở mỗi bước duyệt web, AgentOccam cung cấp cho LLM một tập thao tác thu gọn, bản mô tả trang hiện tại và những thông tin được giữ lại từ các bước trước. Mô hình dựa vào đó để chọn hành động tiếp theo.
 
-\section{Hạn chế của quá trình tái hiện}
-[Cần bổ sung: giới hạn về dữ liệu, tài nguyên, thiết lập và mức độ ảnh hưởng
-đến độ tin cậy của kết quả.]
+\begin{figure}[htbp]{AgentPrompt: Mô tả cách AgentOccam cung cấp thông tin cho LLM.} % [htbp] để LaTeX tự tối ưu vị trí; đổi thành [H] nếu muốn ép đứng đúng chỗ
+    \centering
+    % Nếu đã dùng \graphicspath ở trên, chỉ cần ghi tên file: ten_anh.png
+    % Nếu không dùng \graphicspath, ghi đường dẫn tương đối: images/ten_anh.png
+    \includegraphics[width=0.8\textwidth]{AgentPrompt.png}
+    \label{fig:nhan_anh}
+\end{figure}
 
-\section{Hướng phát triển}
-[Cần bổ sung: hướng khắc phục các hạn chế; phân biệt đề xuất với cải tiến
-đã được triển khai và kiểm chứng.]
+Thiết kế này đặt ra hai câu hỏi: sau khi thu hẹp tập thao tác, tác tử còn
+thực hiện được những gì, và sau khi rút gọn quan sát, tác tử còn đủ dữ
+kiện để chọn đúng hành động hay không?
+
+\section{Thu hẹp tập thao tác của trình duyệt}
+
+Tác giả quan sát thấy tác tử đôi khi cuộn lên rồi lại cuộn xuống khi chưa
+biết làm gì tiếp theo. AgentOccam bỏ lệnh cuộn và đọc nội dung toàn trang,
+cho phép mô hình chọn cả liên kết đã tải nằm ngoài vùng đang hiển
+thị. Đổi lại, khi tác giả thêm riêng thay đổi này vào cấu hình đã thu gọn tập
+thao tác, độ dài quan sát trung bình tăng từ 1\,652,0 lên 3\,376,2 token
+mỗi bước.
+
+\begin{table}[ht]{Average observation tokens per step across WebArena sites. We use the \textsc{GPT2} tokenizer from \textsc{HuggingFace} (Radford et al., 2019).}
+\centering
+\label{tab:obs_tokens}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{cccccccc}
+\toprule
+Exp. & All & Shopping & Shopping Admin & GitLab & Map & Reddit & Multisite \\
+\midrule
+Vanilla & 2210.2 & 2272.1 & 2460.2 & 2199.1 & 1883.2 & 2132.4 & 1751.0 \\
+$\downarrow$ \texttt{Actions} & 1652.0 & 1644.7 & 2133.1 & 1981.3 & 912.0 & 1081.2 & 1296.8 \\
+\texttt{Above + X Scrolling} & 3376.2 & 3148.0 & 5403.7 & 3364.9 & 1378.1 & 2603.6 & 1975.5 \\
+\texttt{Above + Obs Opt.} & 2891.1 & 1722.5 & 4791.7 & 2560.8 & 1476.4 & 3332.3 & 1619.4 \\
+\texttt{Above + History} & 3051.3 & 1802.6 & 5140.2 & 3153.3 & 862.1 & 3156.1 & 2030.3 \\
+\textsc{AgentOccam} & 2930.9 & 1634.2 & 4920.7 & 3126.8 & 1056.0 & 3697.8 & 1282.5 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Cách đọc toàn trang chỉ có tác dụng với nội dung website đã tải. Chính tác
+giả nêu ví dụ về các trang mua sắm chỉ tải thêm sản phẩm khi người dùng
+cuộn xuống, nên bản mô tả toàn trang ở thời điểm hiện tại có thể thiếu sản phẩm cần tìm. Họ đề xuất dùng lịch sử tương tác để mô hình học khi nào cần
+cuộn và nên cuộn theo hướng nào. Đây là hướng nghiên cứu tiếp theo của
+bài báo~\cite[Phụ lục~H, đoạn đầu, tr.~33]{yang-agentoccam}.
+
+AgentOccam cũng bỏ thao tác rê chuột (\texttt{hover}). Với danh sách thả
+xuống có sẵn mã định danh cho từng lựa chọn, tác giả cho phép tác tử chọn
+trực tiếp bằng một lệnh nhấp.
+Từ thiết kế này, có thể hình dung một trường hợp khác: trình đơn chỉ mở
+khi con trỏ nằm trên tiêu đề. Nếu mục cần chọn chưa xuất hiện trong mô tả
+trang và tác tử không còn thao tác nào để mở trình đơn, việc đọc toàn
+trang cũng không giúp tác tử truy cập mục đó.
+
+Tác giả bỏ các lệnh mở, đóng và chuyển thẻ vì chỉ một số ít tác vụ nhiều
+website cần dùng hai thẻ. Lệnh \texttt{note} cho phép ghi lại thông tin,
+còn \texttt{go\_home} đưa tác tử về trang liệt kê các website trong tác vụ
+nhiều website. Một giới hạn có thể suy ra là ghi chú
+chỉ giữ dữ liệu đã chép. Chẳng hạn, nếu tác tử phải rời một biểu mẫu đang
+điền để tra cứu ở website khác, phần đã điền có thể mất khi quay lại.
+AgentOccam hoàn thành 14,6\% trong 48 tác vụ nhiều website. Bảng này gộp cả các tác
+vụ có thể làm tuần tự, nên chưa đủ căn cứ để quy thất bại cho việc bỏ thẻ.
+
+\section{Rút gọn nội dung trang web}
+
+AgentOccam gộp các mô tả trùng nhau. Khi một liên kết và dòng chữ đi kèm
+đều mang nhãn “My Account”, hệ thống giữ liên kết có nhãn và bỏ dòng chữ
+lặp. Với bảng và danh sách, tác giả chuyển nội dung sang Markdown để bớt
+các nhãn cấu trúc.
+Bước rút gọn làm độ dài quan sát trung bình giảm từ 3\,376,2 xuống
+2\,891,1 token mỗi bước[Bảng 5.1, cột \textit{All}].
+Tuy nhiên, ở tác vụ GitLab số~394, tác giả ghi nhận tác tử bỏ qua một
+cách giải đơn giản hơn sau thay đổi này~\cite[mục~5, câu hỏi~2(iii),
+tr.~9]{yang-agentoccam}. Vì vậy, ngoài độ dài văn bản, cần xét xem cách
+trình bày mới có giúp mô hình nhận ra thao tác phù hợp hay không.
+
+\section{Chọn lọc lịch sử và quản lý kế hoạch}
+
+Khi chọn hành động, mô hình đồng thời đánh dấu các phần tử mà nó cho là
+quan trọng. Để dựng lại lịch sử, hệ thống giữ các phần tử đó cùng các nút
+tổ tiên, nút cùng cha và nút hậu duệ trong cây trợ năng của trang.
+Tác tử dùng \texttt{branch} để mở nhánh kế hoạch và \texttt{prune} để bỏ
+hướng đang bế tắc. Hệ thống lọc lịch sử đưa vào mô hình theo nhánh đang
+xét.
+Ở tác vụ GitLab số~563, sau nhiều lần thử nút \textit{Create project}
+không thành công, tác tử dùng \texttt{prune} để tìm hướng
+khác~\cite[mục~5, câu hỏi~2(v), tr.~9]{yang-agentoccam}.
+
+Điểm khó là mô hình phải chọn dữ kiện cần giữ trước khi biết bước sau sẽ
+dùng đến dữ kiện nào. Trong mẫu tác vụ hoàn tiền số~154, tác giả cho biết
+tác tử phải tra cả mã đơn hàng lẫn số tiền hoàn trên các trang đơn
+hàng.
+Từ yêu cầu đó, có thể suy ra rằng nếu lịch sử chỉ còn mã đơn hàng, tác tử
+có thể phải quay lại trang cũ để đọc số tiền. Việc lọc lịch sử vì thế có
+thể làm phát sinh thêm thao tác khi mô hình bỏ sót dữ kiện.
+
+\section{Sự phụ thuộc vào quyết định của LLM}
+
+Trong AgentOccam, các quy tắc xử lý thông tin trang và lịch sử, còn LLM mới là bộ phận quyết định chọn hành
+động tiếp theo. Ở mẫu tác vụ
+Reddit số~6100, tác giả ghi nhận tác tử đôi khi vội chọn một cộng đồng ít
+phù hợp để đăng bài~\cite[mục~5, câu hỏi~3, tr.~9--10]{yang-agentoccam}.
+Phép kiểm tra xem nút đăng bài có tồn tại vẫn cho phép thao tác đó dù tác
+tử đã chọn sai nơi đăng. Trên cùng tập phát triển gồm 190 tác vụ, tỷ lệ
+hoàn thành của AgentOccam đạt 44,2\% với GPT-4-Turbo và 33,7\% với
+Gemini-1.5-Flash.
+
+\begin{table}[H]{The success rate (SR) of \textsc{AgentOccam}'s ablation study with models \textsc{GPT-4-Turbo} and \textsc{Gemini-1.5-Flash} on the WebArena's development set.}
+\centering
+\small
+\label{tab:ablation_study}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Agent & Model & SR (\%) & Shopping & Shopping Admin & GitLab & Map & Reddit & Multisite \\
+ &  & (\#190) & (\#48) & (\#41) & (\#41) & (\#29) & (\#21) & (\#10) \\
+\midrule
+Vanilla & GPT-4-Turbo & 14.2 & 16.7 & 12.2 & 14.6 & 17.2 & 9.5 & \textbf{10.0} \\
+$\downarrow$ \texttt{Actions} & GPT-4-Turbo & 25.8 & 22.9 & 24.4 & 34.2 & 31.0 & 19.1 & \textbf{10.0} \\
+\texttt{Above + X Scrolling} & GPT-4-Turbo & 30.0 & 29.2 & 29.3 & 36.6 & 24.1 & 38.1 & \textbf{10.0} \\
+\texttt{Above + Obs Opt.} & GPT-4-Turbo & 34.7 & 37.5 & 34.2 & 22.0 & 41.4 & \textbf{57.1} & \textbf{10.0} \\
+\texttt{Above + History} & GPT-4-Turbo & 36.8 & 39.6 & 34.2 & 36.6 & \textbf{44.8} & 38.1 & \textbf{10.0} \\
+\textsc{AgentOccam} & GPT-4-Turbo & \textbf{44.2} & \textbf{45.8} & \textbf{46.3} & \textbf{48.8} & 41.4 & 47.6 & \textbf{10.0} \\
+\midrule
+Vanilla & Gemini-1.5-Flash & 11.6 & 20.8 & 4.9 & 9.8 & 17.2 & 4.8 & 0.0 \\
+$\downarrow$ \texttt{Actions} & Gemini-1.5-Flash & 23.2 & 29.2 & 22.0 & 29.3 & 13.8 & 19.1 & \textbf{10.0} \\
+\texttt{Above + X Scrolling} & Gemini-1.5-Flash & 24.2 & 33.3 & 24.4 & 22.0 & 27.6 & 14.3 & 0.0 \\
+\texttt{Above + Obs Opt.} & Gemini-1.5-Flash & 30.0 & \textbf{37.5} & \textbf{34.2} & 31.7 & 20.7 & 23.8 & \textbf{10.0} \\
+\texttt{Above + History} & Gemini-1.5-Flash & 32.1 & 35.4 & 31.7 & 31.7 & \textbf{37.9} & \textbf{28.6} & \textbf{10.0} \\
+\textsc{AgentOccam} & Gemini-1.5-Flash & \textbf{33.7} & \textbf{37.5} & \textbf{34.2} & \textbf{36.6} & \textbf{37.9} & \textbf{28.6} & 0.0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Chênh lệch cho thấy kết quả phụ thuộc vào mô hình nền. Để xác định bao
+nhiêu thất bại do mô hình tạo thông tin sai, cần phân tích riêng nguyên
+nhân lỗi.
+
+Để giảm lỗi quyết định, tác giả thử bổ sung chỉ dẫn viết sẵn của SteP.
+Ở mẫu tác vụ số~163, chỉ dẫn dừng trước khi bấm gửi giúp tác tử hoàn
+thành yêu cầu soạn thư nháp. Ở tác vụ Reddit số~639, chỉ dẫn mở danh sách
+cộng đồng theo thứ tự bảng chữ cái lại khiến tác tử nhiều lần rời khỏi
+đúng cộng đồng đang cần~\cite[mục~5, câu hỏi~3, đoạn phân tích SteP,
+tr.~10]{yang-agentoccam}. Trên toàn bộ 812 tác vụ WebArena, tỷ lệ hoàn
+thành giảm từ 43,1\% với AgentOccam xuống 41,1\% khi thêm
+SteP.
+
+\begin{table}[ht]{Success rate (SR) of \textsc{AgentOccam} combined with agent strategies on WebArena.}
+\centering
+\label{tab:agentoccam_strategies}
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Agent & Model & SR (\%) & Shopping & Shopping Admin & GitLab & Map & Reddit & Multisite \\
+      &       & (\#812) & (\#187)  & (\#182)        & (\#180)& (\#109)& (\#106)& (\#48)    \\
+\midrule
+\textsc{AgentOccam}         & GPT-4-Turbo & 43.1          & 40.6          & 45.6          & 37.8          & 46.8          & 61.3          & 14.6          \\
+\textsc{AgentOccam} + SteP  & GPT-4-Turbo & 41.1          & \textbf{46.5} & 36.3          & 36.7          & 47.7          & 50.9          & \textbf{18.8} \\
+\textsc{AgentOccam} + Judge & GPT-4-Turbo & \textbf{45.7} & 43.3          & \textbf{46.2} & \textbf{38.9} & \textbf{52.3} & \textbf{67.0} & 16.7          \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Với biến thể \textit{Judge}, tác tử đề xuất nhiều hành động cho mỗi bước,
+rồi gọi LLM thêm một lượt để chọn một hành động trong danh sách. Trên
+cùng 812 tác vụ, tỷ lệ hoàn thành đạt 45,7\%, tăng 2,6 điểm phần trăm so
+với AgentOccam.
+Lượt đánh giá thêm cho phép cân nhắc một phương án mà tác tử có thể đã bỏ
+qua nếu phải chọn ngay. Lợi ích đó vẫn phụ thuộc vào tập ứng viên: nếu
+danh sách thiếu thao tác cần thiết ở bước hiện tại, bộ đánh giá cũng chỉ
+có thể chọn trong các phương án còn lại.
+
+\par\endgroup
 
 \begin{thebibliography}{99}
 \begin{bibsection}{Tiếng Anh}
 % Thêm \bibitem{nhan} với thông tin đã kiểm chứng; dùng \cite{nhan} trong nội dung.
-% Cần có bài báo AgentOccam và các công trình được thảo luận ở Chương 2.
+\bibitem{yang-agentoccam}
+Ke Yang, Yao Liu, Sapana Chaudhary, Rasool Fakoor, Pratik Chaudhari,
+George Karypis và Huzefa Rangwala (2025).
+\textit{AgentOccam: A Simple Yet Strong Baseline for LLM-Based Web Agents}.
+arXiv:2410.13825v2.
 \end{bibsection}
 \end{thebibliography}
 
-% Chỉ giữ phụ lục dưới đây nếu nhóm thực sự có cải tiến.
 \appendix
-\chapter{Cải tiến phương pháp}
-\section{Vấn đề cần cải tiến}
-[Cần bổ sung nếu có cải tiến: vấn đề cụ thể và bằng chứng cho thấy cần cải tiến.]
+\chapter{StopGuard: kiểm tra bằng chứng trước khi dừng}
+\section{Mô tả vấn đề}
 
-\section{Phương pháp cải tiến}
-[Cần bổ sung nếu có cải tiến: ý tưởng, thay đổi trong phương pháp và mã nguồn.]
+Trong tác vụ Shopping số~117, người dùng hỏi ngày mua hàng đầu tiên.
+AgentOccam dùng Qwen3-14B mở trang tài khoản, đọc năm đơn trong mục
+\textit{Recent Orders} rồi trả lời ngày 11/3/2023. Ngày này có trên màn
+hình, nhưng năm đơn gần đây chỉ là một phần của lịch sử mua hàng. Đơn
+đầu tiên thực tế có ngày 2/3/2022. Sai sót xảy ra ở quyết định dừng:
+tác tử đã có một ngày mua hàng, nhưng chưa có căn cứ để gọi đó là ngày
+\emph{đầu tiên}.
 
-\section{Kết quả và đánh giá cải tiến}
-[Cần bổ sung nếu có cải tiến: số liệu so sánh trước và sau cải tiến trong
-cùng điều kiện, cùng phân tích mức độ cải thiện.]
+Đếm theo gán nhãn thủ công của nhóm, 22/60 tác vụ
+(36,7\%) được gán nhãn \emph{kết luận sớm}, 27 tác vụ \emph{đủ bằng chứng}
+và 11 tác vụ mắc lỗi khác.\footnote{Bảng chi tiết trong
+\texttt{Qwen14b\_Label\_Analysis.md} có 60 mã tác vụ. Phần tổng kết của
+cùng tệp ghi lần lượt 23, 26 và 11. Phụ lục dùng số đếm từ các dòng có mã
+tác vụ để người đọc có thể kiểm tra lại.}
+Ngoài việc chỉ đọc các đơn gần đây, tác tử còn có thể báo khoảng giá từ
+trang kết quả đầu tiên (tác vụ~125) hoặc dừng ngay ở trang chủ khi được
+hỏi về chi tiêu (tác vụ~145). Nhóm chọn xử lý truy vấn lịch sử đơn hàng
+trước vì có thể đối chiếu mã đơn, vị trí bản ghi và thông tin phân trang.
+Các lỗi như cộng sai tiền sau khi đã đọc đủ đơn (tác vụ~51) cần một phép
+kiểm tra khác.
 
+\section{Các cải tiến trong StopGuard}
+
+\textbf{Ghi lại những đơn tác tử đã thực sự thấy.}
+Ở chế độ \texttt{evidence\_gated}, trước mỗi lần mô hình chọn hành động,
+StopGuard đọc URL và nội dung trang từ trình duyệt, trước khi AgentOccam
+rút gọn quan sát. Với trang lịch sử đơn hàng, bộ kiểm tra lưu mã đơn,
+ngày, trạng thái, vị trí bản ghi và các trang đã đọc. Khi tác tử chuyển
+trang, bằng chứng đã thu thập vẫn còn. Ghi chú do mô hình tự viết như
+“đã kiểm tra hết” không làm tăng số đơn đã quan sát.
+
+\textbf{Xác định thế nào là đủ cho từng câu hỏi.}
+Với yêu cầu tra một mã đơn cụ thể, nhìn thấy đúng bản ghi có thể đã đủ
+để dừng. Với câu hỏi có tồn tại đơn thỏa điều kiện hay không, một đơn
+phù hợp đủ để trả lời có, còn kết luận không có đòi hỏi kiểm tra hết
+phạm vi liên quan. Với yêu cầu đếm đơn trong một khoảng thời gian, tác tử
+có thể dừng khi đã đọc liên tục từ bản ghi đầu tiên tới quá ranh giới
+thời gian cần xét, nếu thứ tự theo ngày được xác nhận từ bảng hoặc từ
+cấu hình nguồn dữ liệu. Khi thiếu căn cứ về thứ tự, bộ kiểm tra yêu cầu
+duyệt đủ lịch sử cho phép đếm này.
+
+\textbf{Chặn lệnh dừng và chỉ ra phần còn thiếu.}
+Sau khi tác tử chọn \texttt{stop}, StopGuard kiểm tra đề xuất trước khi
+gửi hành động tới trình duyệt. Nếu thiếu bằng chứng, lượt đó vẫn tính là 1 bước nhưng không thực thi hành động. Ở lượt sau, mô hình
+nhận phản hồi cho biết đã đọc bao nhiêu đơn, còn trang nào cần xem hoặc
+cần mở mục \textit{My Orders}. Phép kiểm tra dùng quy tắc trong
+\texttt{stop\_guard.py}, không gọi thêm mô hình để chấm câu trả lời.
+Các quy tắc hiện áp dụng cho truy vấn đọc đơn hàng trên Shopping. Khi
+được phép dừng, mô hình vẫn chịu trách nhiệm đọc trạng thái và tính
+đúng số tiền từ các bản ghi đã thấy.
+
+\section{Số liệu thực nghiệm}
+
+Nhóm đối chiếu hai notebook \texttt{analyst.ipynb} trong các thư mục
+quỹ đạo \texttt{AgentOccam\_Qwen14bShopping} (bản gốc) và thư mục cùng
+tên có hậu tố \texttt{\_evidence\_gated} (nhóm StopGuard). Hai nhóm có
+cùng 60 mã tác vụ và cùng dùng Qwen3-14B. Bảng~\ref{tab:stopguard-shopping}
+dùng cột \texttt{success} của bộ chạy benchmark để tính tỷ lệ hoàn thành.
+
+\begin{table}[H]{Kết quả của Qwen3-14B trên cùng 60 tác vụ Shopping}
+\centering
+\label{tab:stopguard-shopping}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Chỉ số & Bản gốc & Nhóm StopGuard \\
+\midrule
+Tác vụ thành công & 28/60 & 35/60 \\
+Tỷ lệ thành công & 46,67\% & 58,33\% \\
+Số bước trung bình mỗi tác vụ & 3,20 & 3,60 \\
+Token trung bình mỗi tác vụ & 15\,068 & 18\,061 \\
+Thời gian trung bình mỗi tác vụ (giây) & 181,5 & 291,8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ghép theo mã tác vụ cho thấy 7 trường hợp chuyển từ thất bại sang thành
+công (các tác vụ 50, 117, 144, 147, 225, 240, 261), không có trường hợp chuyển theo chiều ngược lại. Mức tăng trên cả
+nhóm là 11,67 điểm phần trăm.
+
+Ở tác vụ~117, bản gốc dừng sau 3 bước. Trong lần chạy có StopGuard,
+ba đề xuất dừng bị từ chối lần lượt ở trang tài khoản, trang đầu lịch sử
+và trang lịch sử thứ ba. Tác tử đọc tiếp tới trang thứ tư và trả lời
+đúng ngày 2/3/2022 ở bước~9. Ngược lại, ở tác vụ~191 hỏi tổng tiền của
+đơn gần nhất ở trạng thái \textit{Processing}, StopGuard từ chối 13 lần;
+tác tử hết ngân sách sau 16 bước và vẫn thất bại.
+
+Hai trường hợp này cho thấy lợi ích và chi phí của việc yêu cầu thêm
+bằng chứng. Lịch sử đầy đủ giúp sửa câu trả lời ở tác vụ~117, còn việc
+lặp lại một đề xuất nhưng LLM không thể suy luận thêm và thiếu căn cứ có thể dẫn đến hành động lòng vòng và tiêu hết số bước ở tác vụ~191.
 
 \end{document}

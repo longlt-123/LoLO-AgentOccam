@@ -1,0 +1,4 @@
+\contentsline {a@table}{\numberline {5.1.}{\ignorespaces Average observation tokens per step across WebArena sites. We use the \textsc {GPT2} tokenizer from \textsc {HuggingFace} (Radford et al., 2019).}}{5}{}%
+\contentsline {a@table}{\numberline {5.2.}{\ignorespaces The success rate (SR) of \textsc {AgentOccam}'s ablation study with models \textsc {GPT-4-Turbo} and \textsc {Gemini-1.5-Flash} on the WebArena's development set.}}{7}{}%
+\contentsline {a@table}{\numberline {5.3.}{\ignorespaces Success rate (SR) of \textsc {AgentOccam} combined with agent strategies on WebArena.}}{7}{}%
+\contentsline {a@table}{\numberline {A.1.}{\ignorespaces Kết quả của Qwen3-14B trên cùng 60 tác vụ Shopping}}{10}{}%

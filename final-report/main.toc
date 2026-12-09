@@ -22,10 +22,11 @@
 \contentsline {section}{\numberline {4.3.}{Cài đặt và tái hiện}}{4}{}%
 \contentsline {section}{\numberline {4.4.}{Trả lời các câu hỏi nghiên cứu}}{4}{}%
 \contentsline {chapter}{\numberline {Chương\ 5.}{Thảo luận}}{5}{}%
-\contentsline {section}{\numberline {5.1.}{Hạn chế của giải pháp}}{5}{}%
-\contentsline {section}{\numberline {5.2.}{Hạn chế của quá trình tái hiện}}{5}{}%
-\contentsline {section}{\numberline {5.3.}{Hướng phát triển}}{5}{}%
-\contentsline {chapter}{\numberline {Phụ lục\ A.}{Cải tiến phương pháp}}{7}{}%
-\contentsline {section}{\numberline {A.1.}{Vấn đề cần cải tiến}}{7}{}%
-\contentsline {section}{\numberline {A.2.}{Phương pháp cải tiến}}{7}{}%
-\contentsline {section}{\numberline {A.3.}{Kết quả và đánh giá cải tiến}}{7}{}%
+\contentsline {section}{\numberline {5.1.}{Thu hẹp tập thao tác của trình duyệt}}{5}{}%
+\contentsline {section}{\numberline {5.2.}{Rút gọn nội dung trang web}}{6}{}%
+\contentsline {section}{\numberline {5.3.}{Chọn lọc lịch sử và quản lý kế hoạch}}{6}{}%
+\contentsline {section}{\numberline {5.4.}{Sự phụ thuộc vào quyết định của LLM}}{6}{}%
+\contentsline {chapter}{\numberline {Phụ lục\ A.}{StopGuard: kiểm tra bằng chứng trước khi dừng}}{9}{}%
+\contentsline {section}{\numberline {A.1.}{Mô tả vấn đề}}{9}{}%
+\contentsline {section}{\numberline {A.2.}{Các cải tiến trong StopGuard}}{9}{}%
+\contentsline {section}{\numberline {A.3.}{Số liệu thực nghiệm}}{10}{}%
