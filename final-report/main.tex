@@ -458,9 +458,9 @@ Mã nguồn và quỹ đạo của bài báo được công bố tại \url{http
 
 \textbf{Tái hiện của nhóm:} Nhóm chạy lại AgentOccam từ mã nguồn công bố, nhưng thay GPT-4-Turbo bằng mô hình mã nguồn mở Qwen3-14B. Cấu hình như sau:
 \begin{itemize}
-\item \textbf{Môi trường web:} site Shopping (OneStopShop) của WebArena, chạy bằng Docker trên máy cá nhân.
+\item \textbf{Môi trường web:} site Shopping của WebArena, chạy bằng Docker trên máy cá nhân.
 \item \textbf{Mô hình:} Qwen3-14B-AWQ được phục vụ bằng vLLM qua API tương thích OpenAI, trên một GPU RTX 3090 24 GB thuê từ Vast.ai; độ dài ngữ cảnh tối đa 16{,}384 token. AgentOccam trên máy cá nhân gọi tới mô hình qua SSH tunnel.
-\item \textbf{Agent:} giữ nguyên cấu hình AgentOccam đầy đủ (hành động click, type, go\_back, note, stop, branch, prune; pivotal node; lịch sử 3 bước gần nhất), tắt Judge; tối đa 20 bước mỗi tác vụ.
+\item \textbf{Agent:} giữ nguyên cấu hình AgentOccam đầy đủ (hành động click, type, go\_back, note, stop, branch, prune; pivotal node; lịch sử 3 bước gần nhất); tối đa 20 bước mỗi tác vụ.
 \item \textbf{Tập tác vụ:} 60 tác vụ Shopping của WebArena, thuộc 16 template, chấm bằng bộ đánh giá của WebArena.
 \end{itemize}
 
