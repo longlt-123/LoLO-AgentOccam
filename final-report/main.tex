@@ -13,6 +13,8 @@
   {\lstset{basicstyle=\footnotesize\ttfamily,frame=single,framesep=2mm,
     breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}}{}
 \usepackage{booktabs}
+\newcommand{\command}[1]{\texttt{#1}}
+\newcommand{\pp}{\text{ điểm phần trăm}}
 \graphicspath{{./images/}}
 
 % Một trang bìa theo note.md (bỏ phần phụ bìa của template).
@@ -47,26 +49,21 @@
 \makecovers
 
 \begin{preamble}{Lời nói đầu}
-Báo cáo được thực hiện trong học phần Các vấn đề hiện đại trong khoa học
-máy tính, tập trung trình bày và tìm hiểu bài báo AgentOccam. Báo cáo được
-tổ chức thành năm chương: đặt vấn đề, các nghiên cứu liên quan, phương pháp,
-thực nghiệm và thảo luận. Nếu nhóm thực hiện cải tiến, phương pháp và kết quả
-cải tiến sẽ được trình bày trong phụ lục.
+Một tác tử web cần biến yêu cầu bằng ngôn ngữ tự nhiên thành một chuỗi thao tác trên trình duyệt. Kết quả của mỗi thao tác thay đổi thông tin mà tác tử nhìn thấy và những lựa chọn có thể thực hiện tiếp theo. Bài báo \emph{AgentOccam: A Simple Yet Strong Baseline for LLM-Based Web Agents} của Ke Yang và cộng sự, công bố tại ICLR 2025, nghiên cứu vai trò của cách biểu diễn trang web, bộ lệnh và lịch sử trong vòng lặp này \cite{yang-agentoccam}.
 
-[Cần bổ sung: lý do lựa chọn bài báo, mục tiêu, phạm vi thực hiện và đóng góp
-thực tế của từng thành viên.]
+Báo cáo trình bày bối cảnh nghiên cứu, phân tích phương pháp AgentOccam, diễn giải thực nghiệm của nhóm tác giả và thảo luận phạm vi áp dụng của các kết quả. Ví dụ ở Chương~\ref{ch:method} minh họa cách đọc một quan sát, chọn phần tử và đổi kế hoạch khi đi sai hướng. Các bảng thực nghiệm chỉ rõ bộ tác vụ, đối chứng và nguồn số liệu để người đọc có thể kiểm tra lại kết luận.
 \end{preamble}
 
 \begin{preamble}{Lời cam đoan}
-% Nhóm cần tự viết và xác nhận nội dung này theo đúng quá trình thực hiện.
-[Cần bổ sung: lời cam đoan của nhóm về tính trung thực của báo cáo, nguồn
-tài liệu tham khảo, nguồn mã và kết quả thực nghiệm; khai báo việc sử dụng
-AI nếu có.]
+Nhóm em chịu trách nhiệm về tính chính xác của nội dung nộp và có trách nhiệm giải thích các thuật ngữ, thuật toán, số liệu và kết luận khi được hỏi. Các ý tưởng, số liệu và kết quả được sử dụng từ tài liệu của người khác phải được dẫn nguồn. Nhóm em có trách nhiệm đối chiếu số liệu với bài báo và khai báo việc sử dụng công cụ hỗ trợ theo quy định của học phần trước khi nộp.
 
-[Cần bổ sung: xác nhận của nhóm về việc hiểu và có thể giải thích mọi nội
-dung, thuật ngữ, mã nguồn và kết quả trình bày trong báo cáo. Theo yêu cầu
-học phần, cần làm rõ quy định nhận 0 điểm khi sử dụng AI hoặc trình bày
-nội dung mà nhóm không hiểu.]
+Nhóm em xác nhận chấp nhận mức điểm \(0\) nếu bị phát hiện sử dụng AI trong bài nộp theo quy định của học phần, hoặc nếu nhóm em không thể trả lời câu hỏi về nội dung đã viết và các thuật ngữ đã sử dụng.
+
+\vspace{1cm}
+\begin{flushright}
+  Đại diện nhóm\\
+  \emph{(Ký và ghi rõ họ tên)}
+\end{flushright}
 \end{preamble}
 
 % Các danh mục được cập nhật từ tiêu đề, hình và bảng trong báo cáo.
@@ -149,45 +146,91 @@ Zero-shot & Thực hiện tác vụ không cần ví dụ mẫu hay huấn luy�
 \end{contentlistingsection}
 \end{contentlisting}
 
-\chapter{Đặt vấn đề}
-% Yêu cầu: tối thiểu 4 mặt; triển khai theo sáu ý trong note.md.
+\chapter{Đặt vấn đề}\label{ch:problem}
+
 \section{Bối cảnh và ý nghĩa của bài toán}
-[Cần bổ sung: bối cảnh, bài toán mà AgentOccam giải quyết và ý nghĩa của bài toán.]
 
-\section{Các giải pháp hiện có}
-[Cần bổ sung: các hướng giải quyết đã có, kèm trích dẫn nguồn.]
+Nhiều công việc trên web có mục tiêu rõ ràng nhưng cần nhiều thao tác để hoàn thành. Người dùng có thể muốn tìm các nhận xét nhắc đến một đặc điểm của sản phẩm, so sánh lịch của hai chuyến đi, hoặc cập nhật một trường trên trang quản lý. Một yêu cầu ngắn có thể dẫn đến chuỗi bước mở trang, chọn bộ lọc, nhập dữ liệu, kiểm tra kết quả và xác nhận đã hoàn tất. Thứ tự các bước phụ thuộc vào cấu trúc của từng website và trạng thái sau mỗi thao tác. Hai website cùng có chức năng tìm kiếm vẫn có thể đặt nút lọc ở vị trí khác nhau hoặc hiển thị kết quả theo những cách khác nhau. Ngay trên một website, cùng một thao tác có thể dẫn đến các trang khác nhau tùy vào quyền truy cập và dữ liệu của tài khoản.
 
-\section{Hạn chế của các giải pháp hiện có}
-[Cần bổ sung: hạn chế cụ thể và động cơ nghiên cứu của bài báo.]
+Tự động hóa bằng kịch bản cố định phù hợp khi biết trước quy trình và các phần tử giao diện. Đối với yêu cầu được diễn đạt tự do, người viết kịch bản phải dự đoán cả biến thể về mục tiêu lẫn những trạng thái website có thể phát sinh. Tác tử dùng mô hình ngôn ngữ lớn đưa thêm khả năng diễn giải yêu cầu tại thời điểm chạy. Trình duyệt cung cấp thông tin về trang đang mở, mô hình phát sinh lệnh, rồi hệ thống thực thi và trả quan sát mới. Việc liên kết quyết định của tác tử với phần tử cụ thể trên trang được gọi là \emph{grounding} (tạm dịch: neo hành động vào giao diện thực). Ví dụ, hiểu rằng cần áp dụng bộ lọc còn phải đi kèm với việc xác định đúng nút mở bộ lọc và giá trị cần chọn. Một lời giải thích đúng ý có thể vẫn dẫn tới thao tác sai nếu tác tử chọn nhầm phần tử \cite{zhou2024webarena,he2024webvoyager}.
 
-\section{Giải pháp được nhóm tác giả đề xuất}
-[Cần bổ sung: ý tưởng chính và đóng góp của các tác giả AgentOccam.]
+Tác vụ web có cả yêu cầu đọc và yêu cầu thay đổi trạng thái. Với yêu cầu đọc, câu trả lời có thể cần tổng hợp các dữ kiện nằm trên nhiều trang. Với yêu cầu thay đổi trạng thái, kết quả có thể là một trường hồ sơ đã được lưu, một bộ lọc đã được thiết lập hoặc một biểu mẫu đã được điền. Tính đúng đắn vì vậy gắn với mục tiêu và trạng thái môi trường khi kết thúc. Chất lượng của từng thao tác cũng ảnh hưởng đến những quyết định kế tiếp. Chẳng hạn, nếu chọn nhầm sản phẩm có tên tương tự rồi mở trang đánh giá, các dữ kiện được trích xuất sau đó có thể hoàn toàn chính xác đối với sản phẩm đã mở nhưng vô ích đối với yêu cầu ban đầu. Đánh giá từ đầu đến cuối phản ánh loại sai sót tích lũy này.
 
-\section{Tóm tắt kết quả thực nghiệm}
-[Cần bổ sung: kết quả nổi bật, phân biệt kết quả trong bài báo và kết quả
-nhóm tự tái hiện.]
+\section{Các hướng giải quyết đã được nghiên cứu}
+
+Một hướng là yêu cầu mô hình lập luận trong lúc tương tác. ReAct xen kẽ suy luận, hành động và quan sát để tác tử có thể thay đổi dự định khi nhận thông tin mới \cite{yao2023react}. WebArena cung cấp một môi trường tương tác và dùng tác tử dựa trên CoT (Chain of thought) làm đối chứng. Chính sách suy luận có thể giải thích tại sao nên mở một trang trước và sử dụng quan sát trả về để quyết định bước tiếp theo. Cách tổ chức này đưa thông tin bên ngoài thông tin được người dùng cung cấp vào quá trình ra quyết định, đặc biệt trong các tác vụ mà câu trả lời phụ thuộc dữ liệu của một tài khoản hoặc trạng thái hiện tại của website \cite{zhou2024webarena}.
+
+Một hướng khác là tổ chức chính sách theo từng kỹ năng hoặc dùng lại kinh nghiệm. SteP mô hình hóa quyền điều khiển qua một ngăn xếp chính sách. Chính sách đang hoạt động có thể thao tác, gọi một chính sách con, hoặc trả quyền điều khiển về mức trước. Cách đó cho phép tổ chức các kỹ năng như tìm thông tin, đọc một loại trang cụ thể hay tiến hành một quy trình theo thứ tự. Agent Workflow Memory rút ra quy trình có thể tái sử dụng từ các lần thực hiện tác vụ. Quy trình giúp một tác tử xử lý yêu cầu mới bằng cách vận dụng một mẫu thao tác đã hình thành từ những yêu cầu tương tự \cite{sodhi2024step,wang2024awm}.
+
+Một nhóm phương pháp bổ sung tìm kiếm hoặc nhiều vai trò vào lúc suy luận. Tìm kiếm cây cho phép cân nhắc một số đường đi khi chưa chắc hành động nào dẫn đến tiến triển. WebPilot phân công các tác tử lập kế hoạch, tìm kiếm và đánh giá hành động. Hệ thống chia yêu cầu thành các nhiệm vụ nhỏ, sau đó dùng một biến thể của tìm kiếm cây Monte Carlo (MCTS) để khám phá các hướng thao tác cho từng nhiệm vụ. Agent-E sử dụng hai cấp: tác tử lập kế hoạch chia việc và tác tử trình duyệt thực hiện các thao tác được giao. Sau mỗi thao tác, công cụ có thể báo lại thay đổi trên trang, chẳng hạn một danh sách lựa chọn vừa xuất hiện, để tác tử quyết định bước tiếp theo. WebVoyager sử dụng ảnh chụp màn hình có đánh dấu các phần tử tương tác cùng với văn bản bổ trợ để chọn thao tác, và được đánh giá trên các website thật.\cite{koh2024search,zhang2024webpilot,abuelsaad2024agente,he2024webvoyager}.
+
+\section{Hạn chế và khoảng trống nghiên cứu}
+
+Mỗi hướng giải quyết ở trên đều giả định tác tử tiếp nhận đủ thông tin về môi trường và có thể thực hiện những thao tác cần thiết. Giả định này dễ bị bỏ qua khi chỉ quan tâm bộ lập kế hoạch mà không xét đến yếu tố tác tử có thể nhầm lẫn về môi trường. Chẳng hạn, nếu quan sát lặp lại cùng một nhãn dưới nhiều nút cha con, mô hình phải phân biệt nút văn bản với nút tương tác. Nếu trong prompt có cả nội dung lẫn nhiều dòng mô tả cấu trúc bảng, việc tìm đúng giá trị đòi hỏi suy luận trên hình thức tuần tự hóa cây. Một chính sách có khả năng lập kế hoạch vẫn có thể đọc nhầm cột hoặc chọn sai mã phần tử khi biểu diễn nguồn quá dài và khó đọc.
+
+Khó khăn cũng xuất hiện ở phía hành động. Các lệnh mở tab, quay tới trang kế tiếp, rê chuột, nhấn tổ hợp phím và cuộn có ích trong trình duyệt. Việc giao hết các lựa chọn này cho mô hình làm tăng số quyết định mà mô hình phải cân nhắc. Đặc biệt, nếu quan sát chỉ phản ánh vùng đang hiển thị, tác tử có thể cuộn nhiều lần để tìm liên kết mà chưa biết nó nằm ở đâu. Trong trường hợp nội dung đã có trong cây truy cập của trang hiện tại, có thể đưa phần thông tin đó vào quan sát và giảm nhu cầu mô phỏng thao tác cuộn. Nhưng nếu trang chỉ tải nội dung khi cuộn, giả định này cần được xem xét lại.
+
+Các chiến lược viết tay có thể chứa tri thức rất phù hợp với một nhóm tác vụ, như biết nút nào mở một trang quản trị. Khi giao diện hoặc điều kiện tác vụ đổi, chỉ dẫn chi tiết đó có thể dẫn tác tử về một đường đi cũ. Các phương pháp tìm kiếm cũng có đòi hỏi chi phí tính toán vì phải sinh và đánh giá nhiều lựa chọn. Đối với thao tác làm thay đổi dữ liệu, việc khám phá bằng cách thực hiện nhiều nhánh còn phụ thuộc khả năng phục hồi trạng thái. Lịch sử đầy đủ hỗ trợ truy vết, nhưng khi được chèn nguyên văn vào mọi prompt, các trang cũ cạnh tranh với quan sát hiện tại cả về dung lượng lẫn mức độ chú ý của mô hình \cite{sodhi2024step,koh2024search,yang-agentoccam}.
+
+Từ đó nảy sinh câu hỏi liệu một chính sách đơn giản có thể hoạt động tốt hơn nếu thay đổi thông tin nó nhận và bộ lệnh nó sử dụng. Nếu cải thiện xuất hiện ngay cả khi dùng cùng mô hình, các cải tiến về biểu diễn đáng được xem như một yếu tố độc lập trong thiết kế tác tử. Để kiểm tra giả thuyết này, cần một đối chứng có cùng mô hình và môi trường, cùng với các cấu hình tăng dần mức xử lý quan sát và hành động. So sánh với những hệ thống khác chỉ cho thấy vị trí tương đối của phương pháp, vì các hệ thống đó có thể dùng mô hình, công cụ hoặc giao thức khác nhau.
+
+\section{Giải pháp của nhóm tác giả AgentOccam}
+
+Yang và cộng sự đề xuất điều chỉnh không gian quan sát và không gian hành động cho phù hợp hơn với cách mô hình xử lý văn bản. Ở phía quan sát, tác tử nhận một biểu diễn của trang trong đó văn bản lặp được rút gọn và bảng hoặc danh sách được trình bày gọn. Phần cần thiết để nhận diện nút tương tác vẫn được giữ. Việc chuyển một cụm nút \emph{row}, \emph{gridcell} và \emph{StaticText} thành một hàng có cột giúp giảm số bước suy luận mà mô hình cần để ghép lại cấu trúc dữ liệu. Mục tiêu của việc tinh gọn là tăng tỷ lệ thông tin có ích đối với quyết định tiếp theo \cite{yang-agentoccam}.
+
+Ở phía hành động, cấu hình đầy đủ giữ các lệnh điều hướng cốt lõi như nhấp và nhập liệu, đồng thời cho phép ghi chú, trả lời và tổ chức kế hoạch. Hai lệnh \command{branch} và \command{prune} lần lượt tạo kế hoạch con và quay về một kế hoạch trước. Cây kế hoạch được chính tác tử hình thành trong lúc chạy. Khi cần đổi hướng, cấu trúc cây giúp xác định phần lịch sử nào thuộc nhánh vừa thử và phần nào liên quan đến công việc đang làm. Việc chọn ngữ cảnh cũng diễn ra trong từng trang. Mô hình chỉ ra các nút quan trọng trong cùng lượt sinh lệnh, còn bộ xử lý giữ các nút này và phần ngữ cảnh cấu trúc có liên hệ với chúng.
+
+Vòng lặp của cấu hình cơ sở dùng mô hình để ra một quyết định tại mỗi lượt. Các phép xử lý cây và cập nhật kế hoạch dựa trên quy tắc. Chỉ dẫn mô tả mục tiêu, lệnh khả dụng và định dạng đầu ra. Mô hình giải tác vụ theo thiết lập zero-shot, tức tại thời điểm suy luận prompt không đưa lời giải mẫu vào prompt. Sự đơn giản của cấu hình cơ sở tạo điều kiện quan sát trực tiếp tác động khi thay đổi phần biểu diễn, đồng thời cho phép khảo sát các cơ chế chọn quyết định phức tạp ở các biến thể thực nghiệm.
+
+\section{Kết quả thực nghiệm được công bố}
+
+Trên 812 tác vụ WebArena, AgentOccam với GPT-4-Turbo đạt tỷ lệ thành công \(43{,}1\%\). Hai đối chứng do nhóm tác giả chạy lại trong cùng môi trường là WebArena-replication và SteP-replication, đạt lần lượt \(16{,}5\%\) và \(33{,}3\%\). Chênh lệch so với hai cấu hình đó lần lượt là \(26{,}6\pp\) và \(9{,}8\pp\). So với mức \(37{,}2\%\) của WebPilot được trích từ báo cáo của phương pháp này, AgentOccam cao hơn \(5{,}9\pp\). Các chênh lệch này cho biết số điểm tăng trên cùng thang tỷ lệ. Mức tăng tương đối còn phụ thuộc tỷ lệ của đối chứng được dùng làm mẫu số \cite[Bảng 2]{yang-agentoccam}.
+
+Bài báo còn thực hiện thí nghiệm loại trừ theo trình tự tích lũy. Việc thu hẹp bộ lệnh, bỏ thao tác cuộn và đưa nội dung trang vào quan sát, giản lược cấu trúc, chọn lịch sử và thêm lập kế hoạch được đo qua từng cấu hình. Các thay đổi tác động lên nhau. Chẳng hạn, đưa thêm nội dung vào quan sát có thể tăng lượng văn bản, rồi giản lược cấu trúc làm giảm lượng văn bản so với chính cấu hình có quan sát rộng đó. Vì vậy, chỉ tiêu số token ở mỗi mốc cần được đọc cùng với thay đổi về phạm vi quan sát và tỷ lệ thành công.
+
+Thử nghiệm bổ sung trên 129 tác vụ có đáp án xác định của WebVoyager ghi nhận \(54{,}3\%\) cho AgentOccam và \(51{,}9\%\) cho Agent-E chạy lại. Tập này có 13 website và chỉ bao gồm các yêu cầu được lựa chọn theo điều kiện của tác giả. Kết quả bổ sung cho biết phương pháp có thể hoạt động trên một tập website thật có quy tắc chấm rõ ràng. WebArena và WebVoyager đo hai bối cảnh khác nhau, nên các tỷ lệ thành công phải được đọc cùng tập tác vụ, mô hình và giao thức đánh giá tương ứng \cite[Phụ lục C]{yang-agentoccam}.
 
 \section{Cấu trúc báo cáo}
-Chương 2 trình bày các nghiên cứu liên quan theo từng nhóm hướng tiếp cận.
-Chương 3 giải thích phương pháp và ví dụ minh họa. Chương 4 trình bày
-câu hỏi nghiên cứu, cấu hình, quá trình cài đặt và kết quả thực nghiệm.
-Chương 5 thảo luận các hạn chế của giải pháp. Phụ lục dành cho các cải tiến
-nếu nhóm thực hiện.
 
-\chapter{Các nghiên cứu liên quan}
-% Yêu cầu: 3--4 mặt; trình bày từ tổng quan đến từng nhóm nghiên cứu.
-\section{Tổng quan các hướng nghiên cứu}
-[Cần bổ sung: tiêu chí phân nhóm các công trình liên quan đến AgentOccam.]
+Chương~\ref{ch:related} phân tích cách các nghiên cứu trước tổ chức tương tác, tái sử dụng kinh nghiệm, tìm kiếm và đánh giá tác tử web. Chương~\ref{ch:method} mô tả vòng lặp AgentOccam, trình bày cách biến đổi quan sát, chọn lịch sử và duy trì cây kế hoạch, rồi giải thích chúng bằng một ví dụ xuyên suốt. Chương~\ref{ch:experiments} trình bày câu hỏi nghiên cứu, cấu hình, tiêu chí chấm và kết quả do nhóm tác giả công bố. Chương~\ref{ch:discussion} thảo luận các tình huống mà phương pháp còn hạn chế và những cách xử lý được khảo sát trong bài báo.
 
-\section{Các nhóm nghiên cứu liên quan}
-% Thêm các mục con và đặt tên theo những hướng nghiên cứu thực tế.
-[Cần bổ sung: với mỗi nhóm nghiên cứu, trình bày ý tưởng chung, các công
-trình tiêu biểu, điểm mạnh, hạn chế và lý do liên quan đến bài báo đang xét.]
+\chapter{Các nghiên cứu liên quan}\label{ch:related}
 
-\section{So sánh và vị trí của phương pháp được nghiên cứu}
-[Cần bổ sung: đối chiếu các hướng tiếp cận và làm rõ điểm khác biệt của AgentOccam.]
+\section{Suy luận và hành động trong môi trường web}
 
-\chapter{Phương pháp}
+ReAct của Yao và cộng sự xen kẽ suy luận, hành động và quan sát \cite{yao2023react}. Chẳng hạn, sau khi thực hiện một lượt tìm kiếm, mô hình đọc kết quả và có thể sửa cụm từ tìm kiếm nếu kết quả quá rộng. AgentOccam cũng tương tác với môi trường qua nhiều lượt. Sau khi tác tử nhấp một liên kết, hệ thống gửi cho mô hình bản mô tả của trang mới để mô hình chọn thao tác tiếp theo. AgentOccam tổ chức lại nội dung trang, lược bỏ các phần tử dư thừa và điều chỉnh bộ lệnh mà mô hình có thể sử dụng.
+
+CoT và ReAct thường được nhắc cùng nhau bởi cả hai dùng lập luận trung gian. CoT mô tả cách đưa các bước lập luận vào quá trình sinh đầu ra. Khi dùng trong một tác tử, đoạn lập luận có thể đứng trước lệnh được phát ra. ReAct nhấn mạnh sự xen kẽ giữa lập luận với những hành động thực sự nhận thông tin từ môi trường. Giá trị của quan sát nằm ở chỗ nó có thể xác nhận hoặc bác bỏ dự định của mô hình. WebArena có đối chứng dùng CoT để chọn lệnh trình duyệt, còn bản chạy lại của đối chứng này là điểm xuất phát để AgentOccam đo mức cải thiện khi chỉnh biểu diễn \cite{yao2023react,zhou2024webarena,yang-agentoccam}.
+
+Một vấn đề còn lại là xác định phần tử cụ thể mà lệnh tác động. Nếu quan sát chứa ba nút giống tên, mô hình cần đọc ngữ cảnh xung quanh để chọn nút ứng với đúng bản ghi. Ảnh chụp màn hình có thể cung cấp vị trí của các nút. Cây ngữ nghĩa cung cấp vai trò, tên và quan hệ cha con. AgentOccam khai thác lựa chọn thứ hai và rút gọn phần văn bản lặp lại. WebVoyager minh họa lựa chọn thứ nhất khi đưa quan sát thị giác vào quy trình điều khiển. Hai nguồn quan sát có thể chứa những phần thông tin khác nhau về cùng giao diện \cite{he2024webvoyager,yang-agentoccam}.
+
+\section{Phân rã tác vụ và tái sử dụng kinh nghiệm}
+
+SteP của Sodhi và cộng sự xây dựng cách điều khiển bằng ngăn xếp chính sách \cite{sodhi2024step}. Ở một thời điểm, chính sách trên đỉnh ngăn xếp có thể thực thi lệnh tương tác, gọi chính sách con hoặc kết thúc để trả quyền cho chính sách đang chờ. Trong bài toán đọc lịch sử, một chính sách cha có thể xác định mục tiêu tổng quát và gọi chính sách con chuyền đi tới khu vực chứa bản ghi. Khi đã mở đúng nơi, quyền điều khiển có thể quay lại cấp cha để tổng hợp. Khái niệm phân rã làm rõ mối liên hệ với \command{branch} và \command{prune} của AgentOccam. Cây AgentOccam gắn những mục tiêu con với các đoạn lịch sử, trong khi mỗi mục tiêu con vẫn sử dụng chính sách mô hình chung. Ở SteP, việc gọi chính sách con có thể đưa vào một tập chỉ dẫn chuyên biệt.
+
+Agent Workflow Memory của Wang và cộng sự khai thác những lần giải trước để rút quy trình \cite{wang2024awm}. Một chuỗi thao tác gắn với một đối tượng cụ thể có thể được khái quát thành các bước đi tới danh sách, chọn mục theo điều kiện và kiểm tra chi tiết. Quy trình sau đó được đưa vào ngữ cảnh khi có tác vụ liên quan. Phương pháp hỗ trợ cả việc tạo bộ nhớ trước từ dữ liệu có sẵn và việc bổ sung bộ nhớ từ các lượt thực hiện trong giai đoạn đánh giá. Điều này gắn với câu hỏi nguồn thông tin nào được giữ và tái sử dụng. Lịch sử chọn lọc của AgentOccam phục vụ các lượt sau trong cùng tác vụ. Bộ nhớ quy trình của AWM khai thác mẫu có thể lặp lại giữa các tác vụ.
+
+AutoGuide của Fu và cộng sự cũng rút kinh nghiệm từ các lần tương tác đã có. Hệ thống biểu diễn chỉ dẫn dưới dạng điều kiện áp dụng và chọn chỉ dẫn theo tình huống hiện thời \cite{fu2024autoguide}. Khi gặp một trang đăng nhập, tác tử có thể nhận gợi ý từng hữu ích trong điều kiện tương tự. Trong AgentOccam, bộ chọn lịch sử chủ yếu đưa lại quan sát từng xuất hiện khi thực hiện chính yêu cầu đang giải. Ví dụ ở trang đăng nhập, dữ kiện được giữ có thể là liên kết đã dẫn đến trang đó và mục đích khi nhấp liên kết.
+
+Agent-E của Abuelsaad và cộng sự chia công việc giữa vai trò lập kế hoạch và vai trò thao tác trình duyệt \cite{abuelsaad2024agente}. Vai trò lập kế hoạch chuyển mục tiêu thành yêu cầu cụ thể, còn thành phần trình duyệt có công cụ để thao tác trang và đọc thông tin. Nghiên cứu cũng xem xét cách chọn nội dung từ DOM và cách báo lại thay đổi của trang sau thao tác. Việc phân vai giúp tách mục tiêu khỏi chi tiết trình duyệt, còn giản lược quan sát giúp chính sách hiện tại đọc được chi tiết phù hợp. Nhóm tác giả AgentOccam dùng Agent-E làm đối chứng trên tập con WebVoyager, nơi cùng tiêu chí chấm được áp dụng cho hai phương pháp \cite[Phụ lục C]{yang-agentoccam}.
+
+\section{Tìm kiếm trong lúc suy luận}
+
+Koh và cộng sự nghiên cứu tìm kiếm cây cho tác tử dùng mô hình ngôn ngữ \cite{koh2024search}. Nếu có nhiều hành động khả dĩ, bộ tìm kiếm có thể mở rộng các lựa chọn và ưu tiên những trạng thái được ước lượng là có triển vọng. Điều này có thể giảm tác động của quyết định cục bộ, chẳng hạn khi hai liên kết có nhãn tương tự nhưng chỉ một liên kết thực sự đưa tác tử đến dữ liệu cần tìm. Việc mở rộng và chấm trạng thái cần thêm tài nguyên. Nó cũng dựa vào khả năng tái dựng trạng thái khi muốn thử đường khác. WebPilot dùng MCTS cùng cơ chế phối hợp nhiều tác tử để xử lý lựa chọn cục bộ và điều phối ở mức mục tiêu \cite{zhang2024webpilot}.
+
+Cây kế hoạch của AgentOccam lưu cấu trúc mục tiêu và lịch sử của đường mà tác tử đã tiến hành. Một lệnh \command{branch} ghi nhận mục tiêu con. Một lệnh \command{prune} chọn mốc để tiếp tục từ kế hoạch trước. Tìm kiếm cây theo nghĩa của Koh và cộng sự hoặc WebPilot xây dựng và đánh giá nhiều nhánh ứng viên. Cây kế hoạch tổ chức công việc và kiểm soát phần lịch sử được đưa lại vào prompt. Cây tìm kiếm phân bổ lượt thăm dò cho nhiều khả năng trước khi chọn đường đi.
+
+Pan và cộng sự dùng mô hình đánh giá dấu vết tác tử và khai thác phản hồi đó để cải thiện những lượt thử sau \cite{pan2024refine}. Cách làm này hữu ích khi có thể đánh giá một lần làm và thử lại trong điều kiện tương đương. Với AgentOccam cơ sở, việc đổi nhánh diễn ra ngay trong một lần thực hiện. Còn bộ chọn Judge trong biến thể mở rộng đánh giá lệnh ứng viên của bước hiện tại. Hai vị trí sử dụng đánh giá dẫn đến yêu cầu khác nhau về số lượt gọi và khả năng khởi tạo lại môi trường.
+
+\section{Bộ dữ liệu và cách đánh giá}
+
+Mind2Web tập hợp \(2\,350\) tác vụ từ 137 website thuộc 31 lĩnh vực và cung cấp chuỗi hành động do người gán nhãn thực hiện \cite{deng2023mind2web}. Dữ liệu có thể dùng để nghiên cứu dự đoán phần tử và lệnh từ trạng thái đã ghi lại. Những chuỗi này cho thấy tính đa dạng của trang, thao tác và cách diễn đạt mục tiêu. Khi đánh giá một hệ thống tương tác trực tiếp, còn cần quan sát những trạng thái do chính hệ thống tạo ra. Sau một thao tác khác với chuỗi tham chiếu, tác tử có thể đến một trang khác và cần tự quyết định cách xử lý. Môi trường chạy trực tiếp tạo điều kiện đánh giá quá trình đó.
+
+WebArena cung cấp các ứng dụng có thể dựng lại và bộ chấm gắn với từng yêu cầu \cite{zhou2024webarena}. Phép chấm có thể kiểm tra câu trả lời, URL cuối hoặc trạng thái cụ thể của ứng dụng. Cách này cho phép hai chuỗi bước khác nhau cùng thành công nếu thỏa điều kiện cuối. Ví dụ, một mục có thể được tìm qua bộ lọc nội bộ hoặc qua danh sách nếu cả hai cách đưa đến đúng bản ghi. WebVoyager đưa tác tử lên website thật. Độ đa dạng giao diện tăng lên, đồng thời kết quả có thể phụ thuộc thời điểm, dữ liệu biến động và trạng thái tải trang. Bài báo WebVoyager khảo sát bộ chấm đa phương thức và so sánh với đánh giá của người. Bài báo AgentOccam chọn nhóm yêu cầu có đáp án xác định để kiểm tra hai tác tử theo cùng quy tắc \cite{he2024webvoyager,yang-agentoccam}.
+
+Những bộ đánh giá trên cho phép đặt câu hỏi ở các mức khác nhau. Dữ liệu có chuỗi gán nhãn cho phép kiểm tra việc dự đoán đúng thao tác tại một mốc đã biết. Môi trường WebArena đo việc hoàn thành mục tiêu sau cả chuỗi lệnh trên ứng dụng dựng lại. Thử nghiệm WebVoyager khảo sát khả năng hoạt động với website ngoài môi trường mô phỏng. Do đơn vị đánh giá và tập tác vụ khác nhau, các tỷ lệ thành công chỉ có thể so sánh trực tiếp khi biết những phương pháp nào dùng cùng tập và cùng điều kiện chấm.
+
+\chapter{Phương pháp}\label{ch:method}
 
 \section{Tổng quan phương pháp}\label{sec:3.1}
 
@@ -406,7 +449,7 @@ ACTION: type [12] [Dean of the School of Engineering Stanford University email] 
 
 Khi kế hoạch [3] là active plan, prompt chỉ chứa các bước thuộc [3]; các bước điều hướng và tìm kiếm của [1], [2] bị ẩn. Nếu một hướng thất bại nhiều lần, agent dùng prune để quay lại kế hoạch trước.
 
-\chapter{Thực nghiệm}
+\chapter{Thực nghiệm}\label{ch:experiments}
 
 \section{Câu hỏi nghiên cứu}\label{sec:4.1}
 
@@ -458,7 +501,7 @@ Mô hình nền là GPT-4-Turbo (gpt-4-turbo-2024-04-09), chỉ dùng văn bản
 
 \subsection{Cài đặt và tái hiện}\label{sec:4.2.4}
 
-Mã nguồn và quỹ đạo của bài báo được công bố tại \url{https://github.com/amazon-science/AgentOccam}. Kết quả có thể dao động nhẹ giữa các lần chạy.
+Mã nguồn và quỹ đạo của bài báo được công bố tại \url{https://github.com/amazon-science/AgentOccam}~\cite{agentoccamcode}. Kết quả có thể dao động nhẹ giữa các lần chạy.
 
 \textbf{Tái hiện của nhóm:} Nhóm chạy lại AgentOccam từ mã nguồn công bố, nhưng thay GPT-4-Turbo bằng mô hình mã nguồn mở Qwen3-14B. Cấu hình như sau:
 \begin{itemize}
@@ -469,6 +512,7 @@ Mã nguồn và quỹ đạo của bài báo được công bố tại \url{http
 \end{itemize}
 
 Kết quả: agent thành công 28/60 tác vụ, tức SR 46.67\%. Con số này không so sánh trực tiếp được với SR 40.6\% của bài báo trên Shopping, vì nhóm chỉ chạy 60 trên 187 tác vụ và dùng mô hình khác. Bảng~\ref{tab:4.repro} so sánh chi phí giữa các tác vụ thành công và thất bại; Bảng~\ref{tab:4.repro-template} cho SR theo từng template.
+Phụ lục~\ref{app:stopguard} trình bày kết quả khi bổ sung StopGuard trên cùng 60 tác vụ.
 
 \begin{table}[!htbp]{Chi phí khi tái hiện AgentOccam với Qwen3-14B trên 60 tác vụ Shopping}\label{tab:4.repro}
 \centering
@@ -580,7 +624,7 @@ AgentOccam & 43.1 & 40.6 & 45.6 & 37.8 & 46.8 & 61.3 & 14.6 \\
 
 Thêm chiến lược viết tay của SteP giúp ở tác vụ phù hợp nhưng gây nhiễu ở tác vụ khác, làm SR giảm 2.0 điểm. Thêm một LLM giám khảo chọn hành động trong nhiều ứng viên nâng SR lên 45.7\%, tăng ở mọi site. Như vậy, căn chỉnh quan sát và hành động bổ trợ tốt cho chiến lược tổng quát, còn chiến lược riêng cho tác vụ có thể làm giảm khả năng tổng quát hoá.
 
-\chapter{Thảo luận}
+\chapter{Thảo luận}\label{ch:discussion}
 Ở mỗi bước duyệt web, AgentOccam cung cấp cho LLM một tập thao tác thu gọn, bản mô tả trang hiện tại và những thông tin được giữ lại từ các bước trước. Mô hình dựa vào đó để chọn hành động tiếp theo.
 
 \begin{figure}[htbp]{AgentPrompt: Mô tả cách AgentOccam cung cấp thông tin cho LLM.} % [htbp] để LaTeX tự tối ưu vị trí; đổi thành [H] nếu muốn ép đứng đúng chỗ
@@ -780,18 +824,93 @@ danh sách thiếu thao tác cần thiết ở bước hiện tại, bộ đánh
 có thể chọn trong các phương án còn lại.
 
 \begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
 \begin{bibsection}{Tiếng Anh}
-% Thêm \bibitem{nhan} với thông tin đã kiểm chứng; dùng \cite{nhan} trong nội dung.
 \bibitem{yang-agentoccam}
 Ke Yang, Yao Liu, Sapana Chaudhary, Rasool Fakoor, Pratik Chaudhari,
-George Karypis và Huzefa Rangwala (2025).
-\textit{AgentOccam: A Simple Yet Strong Baseline for LLM-Based Web Agents}.
-arXiv:2410.13825v2.
+George Karypis và Huzefa Rangwala.
+\emph{AgentOccam: A Simple Yet Strong Baseline for LLM-Based Web Agents}.
+ICLR, 2025. arXiv:2410.13825v2.
+\url{https://proceedings.iclr.cc/paper_files/paper/2025/hash/f2c6e459b95694a24ac69c469a4ee746-Abstract-Conference.html}.
+
+\bibitem{zhou2024webarena}
+Shuyan Zhou và cộng sự.
+\emph{WebArena: A Realistic Web Environment for Building Autonomous Agents}.
+ICLR, 2024.
+\url{https://arxiv.org/abs/2307.13854}.
+
+\bibitem{he2024webvoyager}
+Hongliang He, Wenlin Yao, Kaixin Ma, Wenhao Yu, Yong Dai, Hongming Zhang,
+Zhenzhong Lan và Dong Yu.
+\emph{WebVoyager: Building an End-to-End Web Agent with Large Multimodal Models}.
+ACL, 2024.
+\url{https://aclanthology.org/2024.acl-long.371/}.
+
+\bibitem{yao2023react}
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran,
+Karthik Narasimhan và Yuan Cao.
+\emph{ReAct: Synergizing Reasoning and Acting in Language Models}.
+ICLR, 2023.
+\url{https://arxiv.org/abs/2210.03629}.
+
+\bibitem{sodhi2024step}
+Paloma Sodhi, S. R. K. Branavan, Yoav Artzi và Ryan McDonald.
+\emph{SteP: Stacked LLM Policies for Web Actions}.
+COLM, 2024.
+\url{https://arxiv.org/abs/2310.03720}.
+
+\bibitem{wang2024awm}
+Zora Zhiruo Wang, Jiayuan Mao, Daniel Fried và Graham Neubig.
+\emph{Agent Workflow Memory}.
+Bản thảo arXiv, 2024.
+\url{https://arxiv.org/abs/2409.07429}.
+
+\bibitem{fu2024autoguide}
+Yao Fu và cộng sự.
+\emph{AutoGuide: Automated Generation and Selection of Context-Aware Guidelines for Large Language Model Agents}.
+NeurIPS, 2024.
+\url{https://arxiv.org/abs/2403.08978}.
+
+\bibitem{pan2024refine}
+Jiayi Pan, Yichi Zhang, Nicholas Tomlin, Yifei Zhou, Sergey Levine và Alane Suhr.
+\emph{Autonomous Evaluation and Refinement of Digital Agents}.
+COLM, 2024.
+\url{https://arxiv.org/abs/2404.06474}.
+
+\bibitem{zhang2024webpilot}
+Yao Zhang và cộng sự.
+\emph{WebPilot: A Versatile and Autonomous Multi-Agent System for Web Task Execution with Strategic Exploration}.
+Bản thảo arXiv, 2024.
+\url{https://arxiv.org/abs/2408.15978}.
+
+\bibitem{koh2024search}
+Jing Yu Koh và cộng sự.
+\emph{Tree Search for Language Model Agents}.
+Bản thảo arXiv, 2024.
+\url{https://arxiv.org/abs/2407.01476v1}.
+
+\bibitem{abuelsaad2024agente}
+Tamer Abuelsaad và cộng sự.
+\emph{Agent-E: From Autonomous Web Navigation to Foundational Design Principles in Agentic Systems}.
+Bản thảo arXiv, 2024.
+\url{https://arxiv.org/abs/2407.13032}.
+
+\bibitem{deng2023mind2web}
+Xiang Deng, Yu Gu, Boyuan Zheng, Shijie Chen, Samuel Stevens, Boshi Wang,
+Huan Sun và Yu Su.
+\emph{Mind2Web: Towards a Generalist Agent for the Web}.
+NeurIPS Datasets and Benchmarks, 2023.
+\url{https://arxiv.org/abs/2306.06070}.
+
+\bibitem{agentoccamcode}
+Nhóm tác giả AgentOccam.
+\emph{AgentOccam: mã nguồn, cấu hình và dấu vết thực nghiệm}.
+\url{https://github.com/amazon-science/AgentOccam}.
 \end{bibsection}
 \end{thebibliography}
 
 \appendix
-\chapter{StopGuard: kiểm tra bằng chứng trước khi dừng}
+\chapter{StopGuard: kiểm tra bằng chứng trước khi dừng}\label{app:stopguard}
 \section{Mô tả vấn đề}
 
 Trong tác vụ Shopping số~117, người dùng hỏi ngày mua hàng đầu tiên.
@@ -847,6 +966,7 @@ Các quy tắc hiện áp dụng cho truy vấn đọc đơn hàng trên Shoppin
 
 \section{Số liệu thực nghiệm}
 
+Nhóm dùng lần chạy gốc ở Mục~\ref{sec:4.2.4} làm đối chứng.
 Nhóm đối chiếu hai notebook \texttt{analyst.ipynb} trong các thư mục
 quỹ đạo \texttt{AgentOccam\_Qwen14bShopping} (bản gốc) và thư mục cùng
 tên có hậu tố \texttt{\_evidence\_gated} (nhóm StopGuard). Hai nhóm có
