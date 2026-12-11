@@ -69,10 +69,14 @@ Nhóm em xác nhận chấp nhận mức điểm \(0\) nếu bị phát hiện s
 % Các danh mục được cập nhật từ tiêu đề, hình và bảng trong báo cáo.
 % Biên dịch ít nhất hai lần để cập nhật mục lục và số trang.
 \makeatletter
+% Hình/bảng là mục cấp 2; nâng tocdepth cục bộ để chúng hiện dù mục lục chỉ liệt kê chương.
+% Thêm chữ "Hình"/"Bảng" trước số trong danh mục.
+\renewcommand*\l@a@figure[2]{\@tocline{2}{0cm}{Hình #1}{#2}}
+\renewcommand*\l@a@table[2]{\@tocline{2}{0cm}{Bảng #1}{#2}}
 \renewcommand{\listoffigures}{%
-  \begin{contentlistingsection}{Danh mục hình vẽ}\@starttoc{lof}\end{contentlistingsection}}
+  \begin{contentlistingsection}{Danh mục hình vẽ}{\c@tocdepth=2 \@starttoc{lof}}\end{contentlistingsection}}
 \renewcommand{\listoftables}{%
-  \begin{contentlistingsection}{Danh mục bảng biểu}\@starttoc{lot}\end{contentlistingsection}}
+  \begin{contentlistingsection}{Danh mục bảng biểu}{\c@tocdepth=2 \@starttoc{lot}}\end{contentlistingsection}}
 \makeatother
 \begin{contentlisting}
 \tableofcontents
@@ -247,7 +251,7 @@ Tương tác web được mô hình hoá thành POMDP (Partially Observable Mark
 \end{equation*}
 \noindent trong đó $a_t$ ở vế phải là văn bản hành động do LLM sinh ra, $f$ biến đổi lịch sử quan sát $h_t$ thành prompt cho LLM (căn chỉnh quan sát), $g$ dịch $a_t$ thành lệnh trình duyệt thực thi được (căn chỉnh hành động); cả hai đều là hàm rule-based. Bài báo gọi đây là bài toán căn chỉnh không gian quan sát và hành động: mọi thay đổi chỉ nằm ở quan sát và hành động, toàn bộ phương pháp là việc thiết kế hàm $f$ và $g$.
 
-\begin{figure}[!htbp]{Tổng quan AgentOccam: lớp căn chỉnh hành động và quan sát nằm giữa chính sách LLM và môi trường web.}\label{fig:3.1}
+\begin{figure}[!htbp]{Tổng quan AgentOccam}\label{fig:3.1}
 \centering
 \includegraphics[width=\textwidth]{arXiv/Figures/fig_overview.pdf}
 \end{figure}
@@ -625,15 +629,7 @@ AgentOccam & 43.1 & 40.6 & 45.6 & 37.8 & 46.8 & 61.3 & 14.6 \\
 Thêm chiến lược viết tay của SteP giúp ở tác vụ phù hợp nhưng gây nhiễu ở tác vụ khác, làm SR giảm 2.0 điểm. Thêm một LLM giám khảo chọn hành động trong nhiều ứng viên nâng SR lên 45.7\%, tăng ở mọi site. Như vậy, căn chỉnh quan sát và hành động bổ trợ tốt cho chiến lược tổng quát, còn chiến lược riêng cho tác vụ có thể làm giảm khả năng tổng quát hoá.
 
 \chapter{Thảo luận}\label{ch:discussion}
-Ở mỗi bước duyệt web, AgentOccam cung cấp cho LLM một tập thao tác thu gọn, bản mô tả trang hiện tại và những thông tin được giữ lại từ các bước trước. Mô hình dựa vào đó để chọn hành động tiếp theo.
-
-\begin{figure}[htbp]{AgentPrompt: Mô tả cách AgentOccam cung cấp thông tin cho LLM.} % [htbp] để LaTeX tự tối ưu vị trí; đổi thành [H] nếu muốn ép đứng đúng chỗ
-    \centering
-    % Nếu đã dùng \graphicspath ở trên, chỉ cần ghi tên file: ten_anh.png
-    % Nếu không dùng \graphicspath, ghi đường dẫn tương đối: images/ten_anh.png
-    \includegraphics[width=0.8\textwidth]{./arXiv/Figures/fig_agent_prompt.pdf}
-    \label{fig:nhan_anh}
-\end{figure}
+Ở mỗi bước duyệt web, AgentOccam cung cấp cho LLM một tập thao tác thu gọn, bản mô tả trang hiện tại và những thông tin được giữ lại từ các bước trước (Hình~\ref{fig:3.3}). Mô hình dựa vào đó để chọn hành động tiếp theo.
 
 Thiết kế này đặt ra hai câu hỏi: sau khi thu hẹp tập thao tác, tác tử còn
 thực hiện được những gì, và sau khi rút gọn quan sát, tác tử còn đủ dữ
@@ -648,7 +644,7 @@ thị. Đổi lại, khi tác giả thêm riêng thay đổi này vào cấu hì
 thao tác, độ dài quan sát trung bình tăng từ 1\,652,0 lên 3\,376,2 token
 mỗi bước.
 
-\begin{table}[ht]{Average observation tokens per step across WebArena sites. We use the \textsc{GPT2} tokenizer from \textsc{HuggingFace} (Radford et al., 2019).}
+\begin{table}[ht]{Số token quan sát trung bình mỗi bước trên các site của WebArena (dùng tokenizer GPT-2 của HuggingFace)}
 \centering
 \label{tab:obs_tokens}
 \resizebox{\textwidth}{!}{%
@@ -754,7 +750,7 @@ tử đã chọn sai nơi đăng. Trên cùng tập phát triển gồm 190 tác
 hoàn thành của AgentOccam đạt 44,2\% với GPT-4-Turbo và 33,7\% với
 Gemini-1.5-Flash.
 
-\begin{table}[H]{The success rate (SR) of \textsc{AgentOccam}'s ablation study with models \textsc{GPT-4-Turbo} and \textsc{Gemini-1.5-Flash} on the WebArena's development set.}
+\begin{table}[H]{Tỉ lệ thành công (SR) trong ablation của AgentOccam với GPT-4-Turbo và Gemini-1.5-Flash trên tập phát triển của WebArena}
 \centering
 \small
 \label{tab:ablation_study}
@@ -795,7 +791,7 @@ tr.~10]{yang-agentoccam}. Trên toàn bộ 812 tác vụ WebArena, tỷ lệ ho�
 thành giảm từ 43,1\% với AgentOccam xuống 41,1\% khi thêm
 SteP.
 
-\begin{table}[ht]{Success rate (SR) of \textsc{AgentOccam} combined with agent strategies on WebArena.}
+\begin{table}[ht]{Tỉ lệ thành công (SR) của AgentOccam khi kết hợp với các chiến lược agent khác trên WebArena}
 \centering
 \label{tab:agentoccam_strategies}
 \small
