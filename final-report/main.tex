@@ -35,8 +35,8 @@
 \renewcommand\listoffigures{\begin{contentlistingsection}{Danh mục hình vẽ}\@starttoc{lof}\end{contentlistingsection}}
 \renewcommand\listoftables{\begin{contentlistingsection}{Danh mục bảng biểu}\@starttoc{lot}\end{contentlistingsection}}
 \makeatother
-% Chỉ liệt kê chương để mục lục nằm trong trang 4; đổi thành 3 để hiện mục con.
-\setcounter{tocdepth}{1}
+% Mục lục hiển thị chương, mục và tiểu mục.
+\setcounter{tocdepth}{3}
 
 \begin{document}
 \studentname{Lê Thành Long\\Nguyễn Đức Khiêm\\Vũ Trí Sơn}
@@ -69,7 +69,7 @@ Nhóm em xác nhận chấp nhận mức điểm \(0\) nếu bị phát hiện s
 % Các danh mục được cập nhật từ tiêu đề, hình và bảng trong báo cáo.
 % Biên dịch ít nhất hai lần để cập nhật mục lục và số trang.
 \makeatletter
-% Hình/bảng là mục cấp 2; nâng tocdepth cục bộ để chúng hiện dù mục lục chỉ liệt kê chương.
+% Hình và bảng dùng cấp 2 trong danh mục riêng.
 % Thêm chữ "Hình"/"Bảng" trước số trong danh mục.
 \renewcommand*\l@a@figure[2]{\@tocline{2}{0cm}{Hình #1}{#2}}
 \renewcommand*\l@a@table[2]{\@tocline{2}{0cm}{Bảng #1}{#2}}
