@@ -1,5 +1,5 @@
-\contentsline {a@figure}{\numberline {3.1.}{\ignorespaces Tổng quan AgentOccam: lớp căn chỉnh hành động và quan sát nằm giữa chính sách LLM và môi trường web.}}{4}{}%
-\contentsline {a@figure}{\numberline {3.2.}{\ignorespaces Căn chỉnh không gian hành động.}}{5}{}%
-\contentsline {a@figure}{\numberline {3.3.}{\ignorespaces Các thành phần trong prompt của agent.}}{5}{}%
-\contentsline {a@figure}{\numberline {3.4.}{\ignorespaces Căn chỉnh không gian quan sát.}}{6}{}%
-\contentsline {a@figure}{\numberline {5.1.}{\ignorespaces AgentPrompt: Mô tả cách AgentOccam cung cấp thông tin cho LLM.}}{16}{}%
+\contentsline {a@figure}{\numberline {3.1.}{\ignorespaces Tổng quan AgentOccam}}{10}{}%
+\contentsline {a@figure}{\numberline {3.2.}{\ignorespaces Căn chỉnh không gian hành động.}}{11}{}%
+\contentsline {a@figure}{\numberline {3.3.}{\ignorespaces Các thành phần trong prompt của agent.}}{11}{}%
+\contentsline {a@figure}{\numberline {3.4.}{\ignorespaces Căn chỉnh không gian quan sát.}}{12}{}%
+\contentsline {a@figure}{\numberline {4.1.}{\ignorespaces SR (\%) của ablation trên từng site của WebArena}}{20}{}%

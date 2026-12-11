@@ -1,12 +1,13 @@
-\contentsline {a@table}{\numberline {3.1.}{\ignorespaces Không gian hành động của WebArena và AgentOccam}}{7}{}%
-\contentsline {a@table}{\numberline {4.1.}{\ignorespaces Thành phần của các agent web dựa trên LLM}}{12}{}%
-\contentsline {a@table}{\numberline {4.2.}{\ignorespaces Chi phí khi tái hiện AgentOccam với Qwen3-14B trên 60 tác vụ Shopping}}{13}{}%
-\contentsline {a@table}{\numberline {4.3.}{\ignorespaces SR theo template khi tái hiện với Qwen3-14B}}{13}{}%
-\contentsline {a@table}{\numberline {4.4.}{\ignorespaces SR (\%) trên WebArena}}{14}{}%
-\contentsline {a@table}{\numberline {4.5.}{\ignorespaces Ablation trên WebArena (SR \%, token quan sát mỗi bước, số bước mỗi tác vụ)}}{14}{}%
-\contentsline {a@table}{\numberline {4.6.}{\ignorespaces SR (\%) khi kết hợp AgentOccam với chiến lược khác}}{15}{}%
-\contentsline {a@table}{\numberline {5.1.}{\ignorespaces Average observation tokens per step across WebArena sites. We use the \textsc {GPT2} tokenizer from \textsc {HuggingFace} (Radford et al., 2019).}}{16}{}%
-\contentsline {a@table}{\numberline {5.2.}{\ignorespaces The success rate (SR) of \textsc {AgentOccam}'s ablation study with models \textsc {GPT-4-Turbo} and \textsc {Gemini-1.5-Flash} on the WebArena's development set.}}{18}{}%
-\contentsline {a@table}{\numberline {5.3.}{\ignorespaces Success rate (SR) of \textsc {AgentOccam} combined with agent strategies on WebArena.}}{19}{}%
-\contentsline {a@table}{\numberline {A.1.}{\ignorespaces Kết quả của Qwen3-14B trên cùng 60 tác vụ Shopping}}{22}{}%
-\contentsline {a@table}{\numberline {A.2.}{\ignorespaces SR theo template của Qwen3-14B với StopGuard}}{23}{}%
+\contentsline {a@table}{\numberline {3.1.}{\ignorespaces Không gian hành động của WebArena và AgentOccam}}{13}{}%
+\contentsline {a@table}{\numberline {4.1.}{\ignorespaces Thành phần của các agent web dựa trên LLM}}{18}{}%
+\contentsline {a@table}{\numberline {4.2.}{\ignorespaces Chi phí khi tái hiện AgentOccam với Qwen3-14B trên 60 tác vụ Shopping}}{19}{}%
+\contentsline {a@table}{\numberline {4.3.}{\ignorespaces SR theo template khi tái hiện với Qwen3-14B}}{19}{}%
+\contentsline {a@table}{\numberline {4.4.}{\ignorespaces SR (\%) trên WebArena}}{20}{}%
+\contentsline {a@table}{\numberline {4.5.}{\ignorespaces Số bước trung bình mỗi tác vụ trên các site của WebArena}}{20}{}%
+\contentsline {a@table}{\numberline {4.6.}{\ignorespaces Số lần dùng từng hành động trên toàn bộ tác vụ ở các cấu hình ablation}}{21}{}%
+\contentsline {a@table}{\numberline {4.7.}{\ignorespaces SR (\%) khi kết hợp AgentOccam với chiến lược khác}}{21}{}%
+\contentsline {a@table}{\numberline {5.1.}{\ignorespaces Số token quan sát trung bình mỗi bước trên các site của WebArena (dùng tokenizer GPT-2 của HuggingFace)}}{22}{}%
+\contentsline {a@table}{\numberline {5.2.}{\ignorespaces Tỉ lệ thành công (SR) trong ablation của AgentOccam với GPT-4-Turbo và Gemini-1.5-Flash trên tập phát triển của WebArena}}{24}{}%
+\contentsline {a@table}{\numberline {5.3.}{\ignorespaces Tỉ lệ thành công (SR) của AgentOccam khi kết hợp với các chiến lược agent khác trên WebArena}}{25}{}%
+\contentsline {a@table}{\numberline {A.1.}{\ignorespaces Kết quả của Qwen3-14B trên cùng 60 tác vụ Shopping}}{29}{}%
+\contentsline {a@table}{\numberline {A.2.}{\ignorespaces SR theo template của Qwen3-14B với StopGuard}}{30}{}%
