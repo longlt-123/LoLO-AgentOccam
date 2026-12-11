@@ -32,13 +32,13 @@
 \contentsline {subsection}{\numberline {4.3.1.}{RQ1: Hiệu năng trên WebArena}}{20}{}%
 \contentsline {subsection}{\numberline {4.3.2.}{RQ2: Đóng góp của từng thành phần}}{20}{}%
 \contentsline {subsection}{\numberline {4.3.3.}{RQ3: Kết hợp với chiến lược khác}}{21}{}%
-\contentsline {chapter}{\numberline {Chương\ 5.}{Thảo luận}}{22}{}%
-\contentsline {section}{\numberline {5.1.}{Thu hẹp tập thao tác của trình duyệt}}{22}{}%
-\contentsline {section}{\numberline {5.2.}{Rút gọn nội dung trang web}}{23}{}%
-\contentsline {section}{\numberline {5.3.}{Chọn lọc lịch sử và quản lý kế hoạch}}{23}{}%
-\contentsline {section}{\numberline {5.4.}{Sự phụ thuộc vào quyết định của LLM}}{24}{}%
-\contentsline {chapter}{Tài liệu tham khảo}{26}{}%
-\contentsline {chapter}{\numberline {Phụ lục\ A.}{StopGuard: kiểm tra bằng chứng trước khi dừng}}{28}{}%
-\contentsline {section}{\numberline {A.1.}{Mô tả vấn đề}}{28}{}%
-\contentsline {section}{\numberline {A.2.}{Các cải tiến trong StopGuard}}{28}{}%
-\contentsline {section}{\numberline {A.3.}{Số liệu thực nghiệm}}{29}{}%
+\contentsline {chapter}{\numberline {Chương\ 5.}{Thảo luận}}{23}{}%
+\contentsline {section}{\numberline {5.1.}{Thu hẹp tập thao tác của trình duyệt}}{23}{}%
+\contentsline {section}{\numberline {5.2.}{Rút gọn nội dung trang web}}{24}{}%
+\contentsline {section}{\numberline {5.3.}{Chọn lọc lịch sử và quản lý kế hoạch}}{24}{}%
+\contentsline {section}{\numberline {5.4.}{Sự phụ thuộc vào quyết định của LLM}}{25}{}%
+\contentsline {chapter}{Tài liệu tham khảo}{27}{}%
+\contentsline {chapter}{\numberline {Phụ lục\ A.}{StopGuard: kiểm tra bằng chứng trước khi dừng}}{29}{}%
+\contentsline {section}{\numberline {A.1.}{Mô tả vấn đề}}{29}{}%
+\contentsline {section}{\numberline {A.2.}{Các cải tiến trong StopGuard}}{29}{}%
+\contentsline {section}{\numberline {A.3.}{Số liệu thực nghiệm}}{30}{}%
