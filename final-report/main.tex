@@ -51,13 +51,13 @@
 \begin{preamble}{Lời nói đầu}
 Một tác tử web cần biến yêu cầu bằng ngôn ngữ tự nhiên thành một chuỗi thao tác trên trình duyệt. Kết quả của mỗi thao tác thay đổi thông tin mà tác tử nhìn thấy và những lựa chọn có thể thực hiện tiếp theo. Bài báo \emph{AgentOccam: A Simple Yet Strong Baseline for LLM-Based Web Agents} của Ke Yang và cộng sự, công bố tại ICLR 2025, nghiên cứu vai trò của cách biểu diễn trang web, bộ lệnh và lịch sử trong vòng lặp này \cite{yang-agentoccam}.
 
-Báo cáo trình bày bối cảnh nghiên cứu, phân tích phương pháp AgentOccam, diễn giải thực nghiệm của nhóm tác giả và thảo luận phạm vi áp dụng của các kết quả. Ví dụ ở Chương~\ref{ch:method} minh họa cách đọc một quan sát, chọn phần tử và đổi kế hoạch khi đi sai hướng. Các bảng thực nghiệm chỉ rõ bộ tác vụ, đối chứng và nguồn số liệu để người đọc có thể kiểm tra lại kết luận.
+Báo cáo trình bày bối cảnh nghiên cứu, phân tích phương pháp AgentOccam, diễn giải thực nghiệm của nhóm tác giả, thảo luận phạm vi áp dụng của các kết quả đồng thời còn có phần cài đặt và tái hiện cũng như cải tiến của nhóm.
 \end{preamble}
 
 \begin{preamble}{Lời cam đoan}
 Nhóm em chịu trách nhiệm về tính chính xác của nội dung nộp và có trách nhiệm giải thích các thuật ngữ, thuật toán, số liệu và kết luận khi được hỏi. Các ý tưởng, số liệu và kết quả được sử dụng từ tài liệu của người khác phải được dẫn nguồn. Nhóm em có trách nhiệm đối chiếu số liệu với bài báo và khai báo việc sử dụng công cụ hỗ trợ theo quy định của học phần trước khi nộp.
 
-Nhóm em xác nhận chấp nhận mức điểm \(0\) nếu bị phát hiện sử dụng AI trong bài nộp theo quy định của học phần, hoặc nếu nhóm em không thể trả lời câu hỏi về nội dung đã viết và các thuật ngữ đã sử dụng.
+Nhóm em xác nhận chấp nhận mức điểm \(0\) nếu bị phát hiện sử dụng AI và không thể trả lời câu hỏi về nội dung đã viết và các thuật ngữ đã sử dụng.
 
 \vspace{1cm}
 \begin{flushright}
@@ -587,29 +587,59 @@ AgentOccam đạt 43.1\%, vượt WebPilot 5.9 điểm (+15.8\%), SteP 9.8 đi�
 
 \subsection{RQ2: Đóng góp của từng thành phần}\label{sec:4.3.2}
 
-\begin{table}[!htbp]{Ablation trên WebArena (SR \%, token quan sát mỗi bước, số bước mỗi tác vụ)}\label{tab:4.3}
+Bài báo thêm lần lượt từng thành phần vào agent Vanilla và đo SR sau mỗi lần thêm. Hình~\ref{fig:4.1} cho thấy SR chung (cột All) và SR trên từng site sau mỗi lần thêm.
+
+\begin{figure}[!htbp]{SR (\%) của ablation trên từng site của WebArena}\label{fig:4.1}
+\centering
+\includegraphics[width=\textwidth]{arXiv/Figures/fig_ablation_study.pdf}
+\end{figure}
+
+Ngoài SR, Bảng~\ref{tab:4.steps} cho số bước trung bình mỗi tác vụ và Bảng~\ref{tab:4.actions} cho số lần dùng từng hành động ở mỗi cấu hình.
+
+\begin{table}[!htbp]{Số bước trung bình mỗi tác vụ trên các site của WebArena}\label{tab:4.steps}
 \centering
 \small
-\begin{tabular}{lrrr}
+\begin{tabular}{lrrrrrrr}
 \hline
-\textbf{Thí nghiệm} & \textbf{SR} & \textbf{Token/bước} & \textbf{Bước/tác vụ} \\ \hline
-Vanilla & 16.5 & 2210.2 & 6.2 \\
-↓ Actions & 25.9 & 1652.0 & 13.3 \\
-+ X Scrolling & 31.7 & 3376.2 & 12.7 \\
-+ Obs Opt. & 37.1 & 2891.1 & 12.0 \\
-+ History & 38.2 & 3051.3 & 8.6 \\
-AgentOccam & 43.1 & 2930.9 & 9.0 \\
+\textbf{Cấu hình} & \textbf{All} & \textbf{Shopping} & \textbf{Admin} & \textbf{GitLab} & \textbf{Map} & \textbf{Reddit} & \textbf{Multisite} \\ \hline
+Vanilla & 6.2 & 6.2 & 6.6 & 5.9 & 5.7 & 7.4 & 4.4 \\
+↓ Actions & 13.3 & 10.6 & 14.3 & 14.8 & 11.9 & 15.2 & 13.7 \\
++ X Scrolling & 12.7 & 9.0 & 14.0 & 14.8 & 12.7 & 13.0 & 14.0 \\
++ Obs Opt. & 12.0 & 8.5 & 13.2 & 15.4 & 10.2 & 12.1 & 13.2 \\
++ History & 8.6 & 5.6 & 9.6 & 10.3 & 8.3 & 7.6 & 12.9 \\
+AgentOccam & 9.0 & 6.7 & 9.2 & 10.8 & 8.5 & 8.6 & 13.4 \\
 \hline
 \end{tabular}
 \end{table}
 
+\begin{table}[!htbp]{Số lần dùng từng hành động trên toàn bộ tác vụ ở các cấu hình ablation}\label{tab:4.actions}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrrrrr}
+\hline
+\textbf{Cấu hình} & \textbf{click} & \textbf{hover} & \textbf{type} & \textbf{press} & \textbf{scroll} & \textbf{new\_tab} & \textbf{go\_back} & \textbf{goto} & \textbf{note} & \textbf{stop} & \textbf{go\_home} & \textbf{branch} & \textbf{prune} \\ \hline
+Vanilla & 2328 & 126 & 1024 & 7 & 132 & 20 & 71 & 511 & - & -* & - & - & - \\
+↓ Actions & 7119 & - & 2531 & - & 370 & - & 52 & - & 194 & 512 & 36 & - & - \\
++ X Scrolling & 7033 & - & 2390 & - & - & - & 100 & - & 219 & 536 & 42 & - & - \\
++ Obs Opt. & 6890 & - & 2040 & - & - & - & 56 & - & 201 & 571 & 23 & - & - \\
++ History & 4625 & - & 1286 & - & - & - & 94 & - & 112 & 801 & 54 & - & - \\
+AgentOccam & 4720 & - & 1159 & - & - & - & 339 & - & 197 & 769 & 42 & 34 & 47 \\
+\hline
+\end{tabular}%
+}
+
+\vspace{0.15cm}\footnotesize * stop không thuộc tập hành động chính thức của Vanilla nên không được thống kê, dù mã vẫn cho phép agent sinh stop để kết thúc.
+\end{table}
+
 \begin{itemize}
-\item \textbf{↓ Actions (+9.4):} bỏ hover, goto, thao tác thẻ khiến agent dùng click và type nhiều hơn hẳn (click 2328 → 7119).
-\item \textbf{X Scrolling (+5.8):} hết cuộn vô định, tăng rõ ở GitLab và Reddit, nhưng số token mỗi bước tăng gấp đôi.
-\item \textbf{Obs Opt. (+5.4):} giảm khoảng 14\% token, tăng ở hầu hết site trừ GitLab.
-\item \textbf{History (+1.1):} giảm số bước từ 12.0 xuống 8.6, nhưng làm giảm nhẹ SR ở Shopping và Reddit.
-\item \textbf{Planning (+4.9):} agent dùng branch 34 lần và prune 47 lần, chủ yếu để đổi hướng sau thất bại.
+\item \textbf{↓ Actions:} SR chung tăng từ 16.5\% lên 25.9\%, tăng ở mọi site trừ Multisite, rõ nhất ở GitLab. Do hover và goto bị bỏ, agent chuyển sang dùng click và type nhiều hơn hẳn (click từ 2328 lên 7119 lần, type từ 1024 lên 2531 lần).
+\item \textbf{X Scrolling:} SR chung đạt 31.7\%, tăng mạnh ở GitLab và Reddit, các site khác gần như không đổi. Đổi lại, số token quan sát trung bình mỗi bước tăng từ 1652.0 lên 3376.2.
+\item \textbf{Obs Opt.:} SR chung đạt 37.1\%, tăng ở mọi site trừ GitLab, nơi agent đôi khi bỏ qua cách giải đơn giản hơn. Số token mỗi bước giảm xuống 2891.1.
+\item \textbf{History:} SR chung đạt 38.2\%, số bước trung bình mỗi tác vụ giảm từ 12.0 xuống 8.6. SR tăng ở Shopping Admin, GitLab và Map nhưng giảm ở Shopping và Reddit (bài báo ghi giảm 3.2 và 6.0 điểm).
+\item \textbf{Planning:} SR chung đạt 43.1\%, tăng ở hầu hết site; Reddit đạt mức cao nhất trong các site. Agent dùng branch 34 lần và prune 47 lần, chủ yếu để đổi hướng sau một lần thử thất bại.
 \end{itemize}
+
+Riêng nhóm Multisite gần như không được cải thiện qua mọi cấu hình.
 
 \subsection{RQ3: Kết hợp với chiến lược khác}\label{sec:4.3.3}
 
