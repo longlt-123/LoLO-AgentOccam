@@ -862,7 +862,7 @@ AgentOccam dùng Qwen3-14B mở trang tài khoản, đọc năm đơn trong mụ
 \textit{Recent Orders} rồi trả lời ngày 11/3/2023. Ngày này có trên màn
 hình, nhưng năm đơn gần đây chỉ là một phần của lịch sử mua hàng. Đơn
 đầu tiên thực tế có ngày 2/3/2022. Sai sót xảy ra ở quyết định dừng:
-tác tử đã có một ngày mua hàng, nhưng chưa có căn cứ để gọi đó là ngày
+tác tử đã có một ngày mua hàng và ảo giác rằng "trên trang đang hiển thị thì đó là ngày cũ nhất" nên tưởng rằng nó là ngày đầu tiên, nhưng thực tế chưa có căn cứ để gọi đó là ngày
 \emph{đầu tiên}.
 
 Đếm theo gán nhãn thủ công của nhóm, 22/60 tác vụ
@@ -888,6 +888,51 @@ ngày, trạng thái, vị trí bản ghi và các trang đã đọc. Khi tác t
 trang, bằng chứng đã thu thập vẫn còn. Ghi chú do mô hình tự viết như
 “đã kiểm tra hết” không làm tăng số đơn đã quan sát.
 
+\emph{Minh họa từ tác vụ 117.} Người dùng hỏi ngày mua hàng đầu tiên. Ở bước~2 của \texttt{117.json}, tác tử đang ở trang tài khoản và đề xuất \texttt{stop [3/11/23]} sau khi đọc mục \textit{Recent Orders}. Lúc này StopGuard từ chối vì chưa kiểm tra toàn bộ lịch sử đơn hàng. Bước~3, tác tử mở \textit{My Orders}. Từ đây có thể theo dõi số đơn trong lịch sử qua từng lần chuyển trang.
+
+\begin{tabular}{@{}lll@{}}
+\toprule
+Bước trong log & Trang lịch sử đã thấy & Số đơn đã ghi nhận \\
+\midrule
+4 và 5 & 1 & 10/37 \\
+6 & 1, 2 & 20/37 \\
+7 và 8 & 1, 2, 3 & 30/37 \\
+9 & 1, 2, 3, 4 & 37/37 \\
+\bottomrule
+\end{tabular}
+
+Đoạn dưới đây là nguyên văn phần \texttt{STOP EVIDENCE CHECK} trong trường \texttt{input} cho LLM ở bước~6, ngay sau khi tác tử sang trang~2. Mười đơn từ mã \texttt{000000170} đến \texttt{000000157} vẫn còn từ trang~1. Mười đơn kế tiếp, bắt đầu bằng \texttt{000000148}, vừa được bổ sung từ trang~2.
+
+\begin{codeblock}
+STOP EVIDENCE CHECK: request type = comparison.
+Stop when the evidence satisfies the request; visiting every page is not always necessary.
+The request's conditions are not fully understood by the early-stop rules; full coverage is required.
+http://localhost:7770/sales/order/history: observed 20/37 orders; pages [1, 2]/4; complete=False.
+Date sort evidence: ['magento_history_source: shopping_final_0712:Magento/Sales/Block/Order/History.php:sha256=9bc70887666e2fde89d40a7f380835410bd2ec13e68b2f19a8697dea2de9c418'].
+000000170 | 5/17/23 | 365.42 | Canceled
+000000189 | 5/2/23 | 754.99 | Pending
+000000188 | 5/2/23 | 2,004.99 | Pending
+000000187 | 5/2/23 | 1,004.99 | Pending
+000000180 | 3/11/23 | 65.32 | Complete
+000000166 | 3/10/23 | 17.99 | Complete
+000000161 | 2/27/23 | 762.18 | Complete
+000000156 | 2/24/23 | 231.54 | Canceled
+000000158 | 2/11/23 | 174.99 | Canceled
+000000157 | 2/9/23 | 185.32 | Complete
+000000148 | 1/29/23 | 440.64 | Complete
+000000163 | 1/16/23 | 132.24 | Complete
+000000154 | 12/18/22 | 97.15 | Complete
+000000184 | 12/14/22 | 20.49 | Complete
+000000162 | 12/12/22 | 53.29 | Complete
+000000174 | 12/4/22 | 32.47 | Complete
+000000164 | 11/26/22 | 218.17 | Complete
+000000171 | 11/20/22 | 133.07 | Complete
+000000183 | 11/11/22 | 51.94 | Complete
+000000176 | 10/22/22 | 845.07 | Complete
+\end{codeblock}
+
+Ở bước~7, tác tử đề xuất dừng với ngày 8/7/2022 khi mới thấy 30 đơn. Bước~8 vẫn ở trang~3 nên bộ đếm giữ nguyên 30/37. Chỉ sau khi tác tử mở trang~4, bảy đơn cuối mới được bổ sung và cờ \texttt{complete} chuyển thành \texttt{True}. Ở bước~9, StopGuard cho phép thực hiện \texttt{stop [March 2, 2022]} với lý do \texttt{full\_coverage}.
+
 \textbf{Xác định thế nào là đủ cho từng câu hỏi.}
 Với yêu cầu tra một mã đơn cụ thể, nhìn thấy đúng bản ghi có thể đã đủ
 để dừng. Với câu hỏi có tồn tại đơn thỏa điều kiện hay không, một đơn
@@ -898,15 +943,39 @@ thời gian cần xét, nếu thứ tự theo ngày được xác nhận từ b�
 cấu hình nguồn dữ liệu. Khi thiếu căn cứ về thứ tự, bộ kiểm tra yêu cầu
 duyệt đủ lịch sử cho phép đếm này.
 
+\emph{Minh họa từ tác vụ 48.} Với mốc hiện tại là 12/6/2023, người dùng hỏi số đơn đã hoàn tất trong ba ngày vừa qua và tổng tiền của chúng. Ở bước~2 của \texttt{48.json}, tác tử trả lời \texttt{stop [0 fulfilled orders, \$0.00 total spent]} ngay trên trang tài khoản. mặc dù đây là câu trả lời đúng khoảng ngày từ 9/6 đến 12/6, nhưng chưa có bằng chứng rằng tác tử đã đọc từ đầu lịch sử theo thứ tự ngày. Vì thế StopGuard đề xuất bị chặn. Bước~3, tác tử nhấp vào \textit{My Orders}. Ở bước~4, tác tử đưa ra đúng câu trả lời trước đó. Lần này các trường sau trong \texttt{stop\_guard} ghi lại căn cứ để chấp nhận:
+
+\begin{codeblock}
+"allowed": true,
+"reason": "requested_date_range_covered",
+"date_range": ["2023-06-09", "2023-06-12"],
+"sort_direction": "descending",
+"prefix_items": 10,
+"boundary_order_id": "000000157",
+"matching_order_ids": []
+\end{codeblock}
+
+Tác tử đã đọc mười đơn liên tiếp từ đầu lịch sử. Đơn mới nhất mang ngày 17/5/2023, còn đơn ở cuối đoạn đã đọc, mã \texttt{000000157}, mang ngày 9/2/2023. Vì nguồn dữ liệu xác nhận ngày giảm dần, các trang sau chỉ còn những đơn cũ hơn khoảng cần xét. Do đó, dù mới thấy 10/37 đơn và \texttt{complete} vẫn là \texttt{False}, kết luận có 0 đơn và tổng tiền bằng 0 đã đủ căn cứ.
+
 \textbf{Chặn lệnh dừng và chỉ ra phần còn thiếu.}
 Sau khi tác tử chọn \texttt{stop}, StopGuard kiểm tra đề xuất trước khi
-gửi hành động tới trình duyệt. Nếu thiếu bằng chứng, lượt đó vẫn tính là 1 bước nhưng không thực thi hành động. Ở lượt sau, mô hình
+gửi hành động tới trình duyệt. Nếu thiếu bằng chứng, lượt đó vẫn tính là 1 bước nhưng không thực thi hành động. Ở lượt sau, LLM
 nhận phản hồi cho biết đã đọc bao nhiêu đơn, còn trang nào cần xem hoặc
 cần mở mục \textit{My Orders}. Phép kiểm tra dùng quy tắc trong
 \texttt{stop\_guard.py}, không gọi thêm mô hình để chấm câu trả lời.
 Các quy tắc hiện áp dụng cho truy vấn đọc đơn hàng trên Shopping. Khi
-được phép dừng, mô hình vẫn chịu trách nhiệm đọc trạng thái và tính
+được phép dừng, LLM vẫn chịu trách nhiệm đọc trạng thái và tính
 đúng số tiền từ các bản ghi đã thấy.
+
+\emph{Minh họa từ tác vụ 191.} Người dùng hỏi tổng tiền của đơn gần nhất có trạng thái \textit{Processing}. Ở bước~2 của \texttt{191.json}, tác tử đề xuất \texttt{stop [754.99]} trên trang tài khoản. Số tiền này thuộc một đơn mang trạng thái \textit{Pending}. Log giữ đề xuất ở trường \texttt{proposed\_action}, còn trường \texttt{action} là chuỗi rỗng và \texttt{stop\_guard.allowed} là \texttt{false}. Phản hồi yêu cầu mở \textit{My Orders} xuất hiện trong đầu vào ở bước~3. Tác tử làm theo bằng lệnh \texttt{click [4939]}.
+
+Đến bước~4, sau khi đọc trang lịch sử đầu tiên, tác tử lại đề xuất dừng. Lần này phần đầu của \texttt{stop\_guard.feedback} nêu được chính xác những trang còn thiếu:
+
+\begin{codeblock}
+STOP REJECTED: insufficient evidence. Only 10/37 order records have been observed. Checked pages: [1] of 4. Pages not yet checked: [2, 3, 4].
+\end{codeblock}
+
+Tác tử nhận thông báo này ở bước~5, nhưng lần nhấp tiếp theo không đưa nó sang trang~2. Từ bước~6 đến bước~16, nó liên tục đề xuất dừng với số tiền 754,99. Ở bước cuối, \texttt{rejection\_count} đạt 13 và lý do kết thúc là \texttt{insufficient\_evidence\_budget\_exhausted}. Trường hợp này cho thấy tác dụng và giới hạn của phản hồi: StopGuard chỉ ra nơi còn phải kiểm tra và chặn câu trả lời thiếu căn cứ, còn việc chuyển đúng trang vẫn do tác tử quyết định.
 
 \section{Số liệu thực nghiệm}
 

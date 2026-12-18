@@ -41,4 +41,4 @@
 \contentsline {chapter}{\numberline {Phụ lục\ A.}{StopGuard: kiểm tra bằng chứng trước khi dừng}}{29}{}%
 \contentsline {section}{\numberline {A.1.}{Mô tả vấn đề}}{29}{}%
 \contentsline {section}{\numberline {A.2.}{Các cải tiến trong StopGuard}}{29}{}%
-\contentsline {section}{\numberline {A.3.}{Số liệu thực nghiệm}}{30}{}%
+\contentsline {section}{\numberline {A.3.}{Số liệu thực nghiệm}}{32}{}%
