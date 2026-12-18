@@ -943,7 +943,7 @@ thời gian cần xét, nếu thứ tự theo ngày được xác nhận từ b�
 cấu hình nguồn dữ liệu. Khi thiếu căn cứ về thứ tự, bộ kiểm tra yêu cầu
 duyệt đủ lịch sử cho phép đếm này.
 
-\emph{Minh họa từ tác vụ 48.} Với mốc hiện tại là 12/6/2023, người dùng hỏi số đơn đã hoàn tất trong ba ngày vừa qua và tổng tiền của chúng. Ở bước~2 của \texttt{48.json}, tác tử trả lời \texttt{stop [0 fulfilled orders, \$0.00 total spent]} ngay trên trang tài khoản. mặc dù đây là câu trả lời đúng khoảng ngày từ 9/6 đến 12/6, nhưng chưa có bằng chứng rằng tác tử đã đọc từ đầu lịch sử theo thứ tự ngày. Vì thế StopGuard đề xuất bị chặn. Bước~3, tác tử nhấp vào \textit{My Orders}. Ở bước~4, tác tử đưa ra đúng câu trả lời trước đó. Lần này các trường sau trong \texttt{stop\_guard} ghi lại căn cứ để chấp nhận:
+\emph{Minh họa từ tác vụ 48.} Với mốc hiện tại là 12/6/2023, người dùng hỏi số đơn đã hoàn tất trong ba ngày vừa qua và tổng tiền của chúng. Ở bước~2 của \texttt{48.json}, tác tử trả lời \texttt{stop [0 fulfilled orders, \$0.00 total spent]} ngay trên trang tài khoản. mặc dù đây là câu trả lời đúng khoảng ngày từ 9/6 đến 12/6, nhưng chưa có bằng chứng rằng tác tử đã đọc từ đầu lịch sử theo thứ tự ngày. Vì thế StopGuard đề xuất "bị chặn". Bước~3, tác tử nhấp vào \textit{My Orders}. Ở bước~4, tác tử đưa ra đúng câu trả lời trước đó. Lần này các trường sau trong \texttt{stop\_guard} ghi lại căn cứ để chấp nhận:
 
 \begin{codeblock}
 "allowed": true,
