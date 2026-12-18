@@ -25,11 +25,13 @@
         \setfontsize{12pt}\textbf{ĐẠI HỌC QUỐC GIA HÀ NỘI}\par
         \textbf{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}\par
         \vspace{2cm}\includegraphics[scale=0.6]{UET logo.pdf}\par
-        \vspace{0.5cm}\setfontsize{14pt}\textbf{\@meta@studentname}\par
-        \vspace{1.5cm}\setfontsize{18pt}\textbf{\MakeUppercase{\@meta@title}}\par
+        \vspace{1.5cm}\setfontsize{24pt}\textbf{\MakeUppercase{\@meta@title}}\par
+        \vspace{0.3cm}{\setfontsize{13pt}\itshape Phân tích và tái hiện tác tử web AgentOccam trên WebArena\par}
         \vspace{2cm}\setfontsize{14pt}\textbf{\MakeUppercase{\@meta@documenttype}}\par
         \textbf{Ngành: \@meta@major}\par
-        \vfill\setfontsize{12pt}\textbf{HÀ NỘI -- \@meta@year}\par
+        \textbf{Giảng viên hướng dẫn: \@meta@supervisor}\par
+        \vfill\textbf{\@meta@studentname}\par
+        \vspace{0.7cm}\setfontsize{12pt}\textbf{HÀ NỘI -- \@meta@year}\par
     \end{coverpage}
 }
 \renewcommand\listoffigures{\begin{contentlistingsection}{Danh mục hình vẽ}\@starttoc{lof}\end{contentlistingsection}}
@@ -41,11 +43,11 @@
 \begin{document}
 \studentname{Lê Thành Long\\Nguyễn Đức Khiêm\\Vũ Trí Sơn}
 
-\title{AgentOccam }
+\title{AgentOccam}
 \documenttype{Báo cáo cuối kì học phần Các vấn đề hiện đại trong KHMT}
 \major{Khoa học máy tính}
 \year{2026}
-\supervisor{TS. Nguyễn Đức Anh}
+\supervisor{TS.Nguyễn Đức Anh}
 \makecovers
 
 \begin{preamble}{Lời nói đầu}
@@ -675,61 +677,38 @@ AgentOccam & 43.1 & 40.6 & 45.6 & 37.8 & 46.8 & 61.3 & 14.6 \\
 \end{tabular}
 \end{table}
 
-Thêm chiến lược viết tay của SteP giúp ở tác vụ phù hợp nhưng gây nhiễu ở tác vụ khác, làm SR giảm 2.0 điểm. Thêm một LLM giám khảo chọn hành động trong nhiều ứng viên nâng SR lên 45.7\%, tăng ở mọi site. Như vậy, căn chỉnh quan sát và hành động bổ trợ tốt cho chiến lược tổng quát, còn chiến lược riêng cho tác vụ có thể làm giảm khả năng tổng quát hoá.
+Một chỉ dẫn viết sẵn có thể giúp tác tử quyết định đúng lúc. Với mẫu tác vụ số~163, người dùng chỉ yêu cầu soạn thư nháp. Chỉ dẫn của SteP nhắc tác tử dừng trước khi bấm gửi, vừa đúng lúc bản nháp đã đáp ứng yêu cầu. Nhưng ở tác vụ Reddit số~639, tác tử đã đến đúng cộng đồng mà vẫn làm theo chỉ dẫn mở danh sách cộng đồng theo thứ tự bảng chữ cái. Nó nhiều lần rời đúng nơi mình cần đến~\cite[]{yang-agentoccam}. Vì vậy một chỉ dẫn viết cứng có thể gây ra nhiễu. Trên toàn bộ 812 tác vụ, thêm SteP làm tỷ lệ hoàn thành giảm từ 43,1\% xuống 41,1\% (Bảng~\ref{tab:4.4}).
+
+Với biến thể \textit{Judge}, tác tử đề xuất nhiều hành động ở mỗi bước, rồi một lượt gọi LLM bổ sung sẽ cân nhắc các phương án trước khi chọn. Trên cùng 812 tác vụ, tỷ lệ hoàn thành đạt 45,7\%, cao hơn AgentOccam 2,6 điểm phần trăm. Lượt đánh giá ấy tạo cơ hội xem lại một phương án dễ bị bỏ qua, song hiệu quả còn tùy vào những gì tác tử đã đề xuất.
+  
+Như vậy, căn chỉnh quan sát và hành động bổ trợ tốt cho chiến lược tổng quát, còn chiến lược riêng cho tác vụ có thể làm giảm khả năng tổng quát hoá.
 
 \chapter{Thảo luận}\label{ch:discussion}
-Ở mỗi bước duyệt web, AgentOccam cung cấp cho LLM một tập thao tác thu gọn, bản mô tả trang hiện tại và những thông tin được giữ lại từ các bước trước (Hình~\ref{fig:3.3}). Mô hình dựa vào đó để chọn hành động tiếp theo.
+Ở mỗi bước duyệt web, AgentOccam cung cấp cho LLM một tập thao tác thu gọn, bản mô tả trang hiện tại và những thông tin được giữ lại từ các bước trước (Hình~\ref{fig:3.3}). Mô hình dựa vào đó để chọn hành động tiếp theo. Nó khá là giống với cách chúng ta thực hiện trên trình duyệt. Ví dụ như khi lướt shopee để tham khảo sản phẩm, ta cũng có 1 tập thao tác tinh gọn là thay vì ấn tab để chọn hay mũi tên để lướt trang thì tinh gọn lại thành chỉ cần click và cuộn chuột. Tiếp tục khi sang 1 trang mới thì ta cũng phải quan sát những sản phẩm có trên trang đó và ghi nhớ lại những sản phẩm đáng chú ý mà ta đã lướt qua, điều đó cũng tương ứng với việc AgentOccam tinh gọn mô tả trang và lưu lịch sử từ các bước trước.
 
-Thiết kế này đặt ra hai câu hỏi: sau khi thu hẹp tập thao tác, tác tử còn
-thực hiện được những gì, và sau khi rút gọn quan sát, tác tử còn đủ dữ
-kiện để chọn đúng hành động hay không?
+Nhưng qua những nhận xét tổng quan ở trên, kết quả nhóm tác giả đạt được và khi chạy thực nghiệm trên 1 model nhỏ thì đặt ra 4 vấn đề chính mà chúng ta cần thảo luận.
 
 \section{Thu hẹp tập thao tác của trình duyệt}
 
-Tác giả quan sát thấy tác tử đôi khi cuộn lên rồi lại cuộn xuống khi chưa
-biết làm gì tiếp theo. AgentOccam bỏ lệnh cuộn và đọc nội dung toàn trang,
-cho phép mô hình chọn cả liên kết đã tải nằm ngoài vùng đang hiển
-thị. Đổi lại, khi tác giả thêm riêng thay đổi này vào cấu hình đã thu gọn tập
-thao tác, độ dài quan sát trung bình tăng từ 1,652.0 lên 3,376.2 token
-mỗi bước(Bảng 4.7).
+Hãy hình dung ta vừa xem đến sản phẩm cuối cùng trên màn hình Shopee. Một lần cuộn chuột có thể đưa những sản phẩm đã tải vào tầm mắt, nhưng cũng có thể khiến trang tải thêm một loạt sản phẩm mới. Sự khác biệt này quan trọng với AgentOccam. Nhóm tác giả nhận thấy khi chưa biết đi đâu tiếp, tác tử đôi lúc cứ cuộn lên rồi lại cuộn xuống. Họ bỏ lệnh cuộn và cho mô hình đọc toàn bộ nội dung đã tải. Nhờ vậy, tác tử có thể nhấp ngay vào một liên kết nằm ngoài màn hình. Đổi lại, mô hình phải đọc nhiều hơn mỗi lượt. Ở cấu hình đã thu gọn tập thao tác, riêng thay đổi này làm độ dài quan sát trung bình tăng từ 1\,652,0 lên 3\,376,2 token mỗi bước (Bảng~\ref{tab:4.tokens}).
 
-Cách đọc toàn trang chỉ có tác dụng với nội dung website đã tải. Chính tác
-giả nêu ví dụ về các trang mua sắm chỉ tải thêm sản phẩm khi người dùng
-cuộn xuống, nên bản mô tả toàn trang ở thời điểm hiện tại có thể thiếu sản phẩm cần tìm. Họ đề xuất dùng lịch sử tương tác để mô hình học khi nào cần
-cuộn và nên cuộn theo hướng nào. Đây là hướng nghiên cứu tiếp theo của
-bài báo~\cite[Phụ lục~H, đoạn đầu, tr.~33]{yang-agentoccam}.
+Trở lại với dãy sản phẩm chỉ xuất hiện sau khi cuộn. Dù đọc hết bản mô tả hiện tại, tác tử vẫn chưa biết các sản phẩm ấy tồn tại. Chính vì trường hợp này, nhóm tác giả gợi ý dùng lịch sử tương tác để học khi nào cần cuộn và cuộn theo hướng nào. Bài báo dành khả năng đó cho nghiên cứu tiếp theo~\cite[Phụ lục~H, tr.~33]{yang-agentoccam}. Với thao tác rê chuột (\texttt{hover}), ta cũng cần xét cách trang hoạt động. Nếu mỗi lựa chọn trong danh sách thả xuống đã có mã định danh, một lệnh nhấp là đủ. Nhưng giả sử trình đơn chỉ mở khi con trỏ đi qua tiêu đề, tác tử có thể đọc hết trang mà vẫn không tiếp cận được mục cần chọn. Ví dụ như ta cần phải rê chuột vào ô "Beauty \& Personal Care" thì mới hiện ra danh sách các danh mục nhỏ của nó.
 
-AgentOccam cũng bỏ thao tác rê chuột (\texttt{hover}). Với danh sách thả
-xuống có sẵn mã định danh cho từng lựa chọn, tác giả cho phép tác tử chọn
-trực tiếp bằng một lệnh nhấp.
-Từ thiết kế này, có thể hình dung một trường hợp khác: trình đơn chỉ mở
-khi con trỏ nằm trên tiêu đề. Nếu mục cần chọn chưa xuất hiện trong mô tả
-trang và tác tử không còn thao tác nào để mở trình đơn, việc đọc toàn
-trang cũng không giúp tác tử truy cập mục đó.
+\begin{figure}[htbp]{Danh mục Beauty \& Personal Care trước (trái) và sau (phải) khi rê chuột.}
+\centering
+\raisebox{-\height}{\includegraphics[trim=15bp 194bp 15bp 194bp,clip,width=3cm]{arXiv/Figures/fig_hidden_button_1.pdf}}%
+\hspace{0.6cm}%
+\raisebox{-\height}{\includegraphics[trim=37bp 15bp 37bp 15bp,clip,width=3.9cm]{arXiv/Figures/fig_hidden_button_2.pdf}}
+\end{figure}
 
-Tác giả bỏ các lệnh mở, đóng và chuyển thẻ vì chỉ một số ít tác vụ nhiều
-website cần dùng hai thẻ. Lệnh \texttt{note} cho phép ghi lại thông tin,
-còn \texttt{go\_home} đưa tác tử về trang liệt kê các website trong tác vụ
-nhiều website. Một giới hạn có thể suy ra là ghi chú
-chỉ giữ dữ liệu đã chép. Chẳng hạn, nếu tác tử phải rời một biểu mẫu đang
-điền để tra cứu ở website khác, phần đã điền có thể mất khi quay lại.
-AgentOccam hoàn thành 14,6\% trong 48 tác vụ nhiều website. Bảng này gộp cả các tác
-vụ có thể làm tuần tự, nên chưa đủ căn cứ để quy thất bại cho việc bỏ thẻ.
+
+Một tình huống quen thuộc khác là mở thẻ thứ hai để tra cứu trong lúc điền biểu mẫu ở thẻ thứ nhất. Vì ít tác vụ WebArena cần dùng hai thẻ, nhóm tác giả bỏ các lệnh mở, đóng và chuyển thẻ. Tác tử có thể dùng \texttt{note} để chép dữ kiện và \texttt{go\_home} để trở về danh sách website của tác vụ. Ghi chú giúp mang một con số từ nơi này sang nơi khác, nhưng nếu rời biểu mẫu làm mất phần đã điền thì khi quay lại, tác tử vẫn phải nhập lại. Đây là một giới hạn có thể gặp. Mức hoàn thành 14,6\% trên 48 tác vụ nhiều website (Bảng~\ref{tab:4.2}) gộp cả những việc làm được tuần tự, nên riêng con số đó chưa cho biết bao nhiêu thất bại do thiếu thao tác chuyển thẻ.
 
 \section{Rút gọn nội dung trang web}
 
-AgentOccam gộp các mô tả trùng nhau. Khi một liên kết và dòng chữ đi kèm
-đều mang nhãn “My Account”, hệ thống giữ liên kết có nhãn và bỏ dòng chữ
-lặp. Với bảng và danh sách, tác giả chuyển nội dung sang Markdown để bớt
-các nhãn cấu trúc.
-Bước rút gọn làm độ dài quan sát trung bình giảm từ 3\,376,2 xuống
-2\,891,1 token mỗi bước[Bảng 5.1, cột \textit{All}].
-Tuy nhiên, ở tác vụ GitLab số~394, tác giả ghi nhận tác tử bỏ qua một
-cách giải đơn giản hơn sau thay đổi này~\cite[mục~5, câu hỏi~2(iii),
-tr.~9]{yang-agentoccam}. 
+Giả sử trang đã tải đủ và nút cần nhấp đã hiện ra. Lúc này, khó khăn có thể nằm ngay ở cách trang được mô tả. Chẳng hạn, người dùng chỉ thấy một liên kết “My Account”, còn mô hình có thể đọc nhãn ấy hai lần, một lần ở liên kết và một lần ở dòng chữ đi kèm. AgentOccam giữ liên kết có nhãn, bỏ dòng chữ lặp và chuyển các bảng, danh sách sang Markdown. Sau bước rút gọn này, độ dài quan sát trung bình giảm từ 3\,376,2 xuống 2\,891,1 token mỗi bước (Bảng~\ref{tab:4.tokens}).
 
-Tác giả không giải thích rõ chuyện gì đã xảy ra ở tác vụ số~394, nhưng có thể giả định trường hợp xảy ra như sau:
-Trước khi rút gọn, mô tả trang cho thấy nút \textit{Fork} thuộc nhóm thao tác của kho đang mở:
+Có những chữ tưởng như thừa lại cho ta biết một nút dùng để làm gì. Ở tác vụ GitLab số~394, nhóm tác giả ghi nhận tác tử bỏ qua một cách giải đơn giản hơn sau khi rút gọn trang~\cite[mục~5, câu hỏi~2(iii), tr.~9]{yang-agentoccam}. Bài báo không chỉ ra chi tiết nào trên trang dẫn tới quyết định ấy. Để hình dung một khả năng, hãy xét hai cách trình bày giả định cho cùng một nhóm nút.
 
 \begin{codeblock}
 Kho hien tai: 2019-nCov
@@ -739,46 +718,26 @@ Kho hien tai: 2019-nCov
     [20] Menu
 \end{codeblock}
 
-Tác tử có thể chọn ngay \textit{click [19]} để bắt đầu tạo bản fork.
-Sau khi rút gọn, giả sử mô hình chỉ còn thấy:
-
 \begin{codeblock}
 2019-nCov | [18] Star | [19] Fork | [20] Menu
 \end{codeblock}
 
-Nút \textit{[19] Fork} vẫn ở đó, nhưng dòng “Thao tác trên kho” đã mất. Tác tử có thể hiểu Fork là liên kết xem các bản fork hiện có, rồi bấm \textit{[20] Menu} để tìm lệnh tạo bản fork mới. Đó là ý “bỏ qua cách giải đơn giản hơn”: tác tử có sẵn nút cần bấm, nhưng lại đi tìm chính thao tác ấy ở chỗ khác.
-Vì vậy, ngoài độ dài văn bản, cần xét xem cách trình bày mới có giúp mô hình nhận ra thao tác phù hợp hay không.
+Ở bản đầu, dòng “Thao tác trên kho” giúp người đọc hiểu rằng nhấp \textit{[19] Fork} sẽ bắt đầu tạo bản fork của kho đang mở. Ở bản sau, mã nút vẫn còn, nhưng chữ \textit{Fork} đứng riêng cũng có thể gợi đến danh sách các bản fork hiện có. Nếu hiểu theo nghĩa đó, tác tử có thể mở \textit{[20] Menu} để tìm chính lệnh đang ở trước mắt. Khi đánh giá một bản mô tả đã rút gọn, ngoài việc đếm số token tiết kiệm được, ta còn cần xem người đọc có nhận ra nút ấy tác động lên đối tượng nào hay không.
 
 \section{Chọn lọc lịch sử và quản lý kế hoạch}
 
-Khi chọn hành động, mô hình đồng thời đánh dấu các phần tử mà nó cho là
-quan trọng. Để dựng lại lịch sử, hệ thống giữ các phần tử đó cùng các nút
-tổ tiên, nút cùng cha và nút hậu duệ trong cây trợ năng của trang.
-Tác tử dùng \texttt{branch} để mở nhánh kế hoạch và \texttt{prune} để bỏ
-hướng đang bế tắc. Hệ thống lọc lịch sử đưa vào mô hình theo nhánh đang
-xét.
-Ở tác vụ GitLab số~563, sau nhiều lần thử nút \textit{Create project}
-không thành công, tác tử dùng \texttt{prune} để tìm hướng
-khác~\cite[mục~5, câu hỏi~2(v), tr.~9]{yang-agentoccam}.
+Khi rời một trang sản phẩm để xem trang tiếp theo, ta thường nhớ mức giá hoặc đặc điểm khiến mình chú ý. Đến lúc so sánh hai món hàng, đôi khi ta mới nhận ra mình quên xem chi tiết của một món và phải mở lại trang cũ. AgentOccam cũng phải quyết định điều gì đáng giữ ngay lúc chọn hành động. Mô hình đánh dấu các phần tử quan trọng trên trang. Khi dựng lại lịch sử, hệ thống giữ các phần tử ấy cùng các nút tổ tiên, nút cùng cha và nút hậu duệ trong cây trợ năng. Nhờ vậy, một giá trị đã lưu có thể đi kèm nhãn cho biết giá trị đó thuộc về mục nào.
 
-Điểm khó là mô hình phải chọn dữ kiện cần giữ trước khi biết bước sau sẽ
-dùng đến dữ kiện nào. Trong mẫu tác vụ hoàn tiền số~154, tác giả cho biết
-tác tử phải tra cả mã đơn hàng lẫn số tiền hoàn trên các trang đơn
-hàng.
-Từ yêu cầu đó, có thể suy ra rằng nếu lịch sử chỉ còn mã đơn hàng, tác tử
-có thể phải quay lại trang cũ để đọc số tiền. Việc lọc lịch sử vì thế có
-thể làm phát sinh thêm thao tác khi mô hình bỏ sót dữ kiện.
+Mẫu tác vụ hoàn tiền số~154 của bài báo cho thấy việc chọn trước dữ kiện khó ở đâu. Tác tử cần tra cả mã đơn hàng lẫn số tiền hoàn trên các trang đơn hàng. Giả sử sau khi chuyển trang, lịch sử còn đủ thông tin để nhận ra đúng đơn nhưng thiếu số tiền. Tác tử biết mình cần tra đơn nào mà vẫn phải quay lại đọc. Chi phí của một chi tiết bị bỏ sót chỉ lộ ra ở bước sau, khi tác tử cần dùng nó.
 
+Cũng có lúc điều đáng quên lại là cả một hướng đi. Ở tác vụ GitLab số~563, sau nhiều lần thử nút \textit{Create project} không thành công, tác tử dùng \texttt{prune} để rời hướng đang bế tắc~\cite[mục~5, câu hỏi~2(v), tr.~9]{yang-agentoccam}. Cùng với \texttt{branch} để mở nhánh kế hoạch, cơ chế này cho phép hệ thống lọc các bước lịch sử theo nhánh đang xét.
+
+Nhưng điều đó đánh đổi lại là một quyết định khó khăn hơn: khi nào nên dùng \texttt{branch} và \texttt{prune}? Nếu tác tử mở nhánh quá sớm, nó có thể bỏ qua một cách giải đơn giản hơn. Nếu mở nhánh quá muộn, nó có thể phải quay lại nhiều lần. Bài báo không chỉ ra cách chọn thời điểm tối ưu, nhưng nhóm tác giả nhận thấy việc giữ lịch sử theo nhánh giúp mô hình tránh lặp lại các bước đã thử. Nhưng điều đó chỉ đúng với mô hình lớn như gpt-4o mà bài báo dùng, còn với mô hình nhỏ như qwen3-14b mà nhóm thực nghiệm thì việc nhìn lịch sử đôi khi làm mô hình quá tự tin và ảo giác dẫn đến nhiều quyết định sai sót.
 \section{Sự phụ thuộc vào quyết định của LLM}
 
-Trong AgentOccam, các quy tắc xử lý thông tin trang và lịch sử, còn LLM mới là bộ phận quyết định chọn hành
-động tiếp theo. Ở mẫu tác vụ
-Reddit số~6100, tác giả ghi nhận tác tử đôi khi vội chọn một cộng đồng ít
-phù hợp để đăng bài~\cite[mục~5, câu hỏi~3, tr.~9--10]{yang-agentoccam}.
-Phép kiểm tra xem nút đăng bài có tồn tại vẫn cho phép thao tác đó dù tác
-tử đã chọn sai nơi đăng. Trên cùng tập phát triển gồm 190 tác vụ, tỷ lệ
-hoàn thành của AgentOccam đạt 44,2\% với GPT-4-Turbo và 33,7\% với
-Gemini-1.5-Flash.
+Trong lần chạy lại của nhóm, một người dùng hỏi ngày mua hàng đầu tiên. Ở tác vụ Shopping số~117, AgentOccam dùng Qwen3-14B mở đúng trang tài khoản, trong trang đó có hiện trước năm đơn gần nhất đã đặt và nếu muốn đọc toàn bộ lịch sử đơn hàng thì phải vào mục “Lịch sử đơn hàng”. Nhưng mô hình chỉ đọc 5 đơn gần nhất đó rồi trả lời ngày 11/3/2023.Thực chất đơn hàng đầu tiên có ngày 2/3/2022 lại nằm sâu trong lịch sử đơn hàng. Tác tử đã đọc được một dữ kiện mặc dù nó chính xác nhưng sai mục tiêu và lại dùng nó để kết luận về toàn bộ lịch sử mua hàng. Hơn thế nữa, mặc dù nếu tác tử đã chọn đúng hết những quyết định nhưng vấn đề còn lại là liệu kết quả của LLM có tính đúng không, ví dụ như tác vụ "tính tổng số tiền đã đặt", mặc dù đã quét qua đầy đủ các đơn hàng nhưng khi tính toán tổng số tiền vẫn có thể bị sai do LLM tính toán sai.
+
+Trong bài báo gốc, mẫu tác vụ Reddit số~6100 cũng có một quyết định hợp lệ trên giao diện nhưng lệch mục tiêu. Tác tử đôi khi chọn vội một cộng đồng ít phù hợp để đăng bài. Dù hệ thống có kiểm tra nút đăng bài đang hiện hữu, phép kiểm tra ấy vẫn cho qua lựa chọn sai cộng đồng~\cite[mục~5, câu hỏi~3, tr.~9--10]{yang-agentoccam}. Cả việc chọn nơi đăng lẫn việc quyết định đã đọc đủ đơn hàng đều đòi hỏi LLM đối chiếu điều đang thấy với yêu cầu ban đầu. Trên cùng 190 tác vụ phát triển, AgentOccam đạt 44,2\% với GPT-4-Turbo và 33,7\% với Gemini-1.5-Flash (Bảng~\ref{tab:ablation_study}). Chênh lệch này cho thấy vai trò của mô hình nền. Muốn biết bao nhiêu lần mô hình tự tạo ra thông tin sai, vẫn phải xem lại từng lần chạy.
 
 \begin{table}[H]{Tỉ lệ thành công (SR) trong ablation của AgentOccam với GPT-4-Turbo và Gemini-1.5-Flash trên tập phát triển của WebArena}
 \centering
@@ -807,47 +766,6 @@ $\downarrow$ \texttt{Actions} & Gemini-1.5-Flash & 23.2 & 29.2 & 22.0 & 29.3 & 1
 \end{tabular}%
 }
 \end{table}
-
-Chênh lệch cho thấy kết quả phụ thuộc vào mô hình nền. Để xác định bao
-nhiêu thất bại do mô hình tạo thông tin sai, cần phân tích riêng nguyên
-nhân lỗi.
-
-Để giảm lỗi quyết định, tác giả thử bổ sung chỉ dẫn viết sẵn của SteP.
-Ở mẫu tác vụ số~163, chỉ dẫn dừng trước khi bấm gửi giúp tác tử hoàn
-thành yêu cầu soạn thư nháp. Ở tác vụ Reddit số~639, chỉ dẫn mở danh sách
-cộng đồng theo thứ tự bảng chữ cái lại khiến tác tử nhiều lần rời khỏi
-đúng cộng đồng đang cần~\cite[mục~5, câu hỏi~3, đoạn phân tích SteP,
-tr.~10]{yang-agentoccam}. Trên toàn bộ 812 tác vụ WebArena, tỷ lệ hoàn
-thành giảm từ 43,1\% với AgentOccam xuống 41,1\% khi thêm
-SteP.
-
-\begin{table}[ht]{Tỉ lệ thành công (SR) của AgentOccam khi kết hợp với các chiến lược agent khác trên WebArena}
-\centering
-\label{tab:agentoccam_strategies}
-\small
-\setlength{\tabcolsep}{3pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lcccccccc@{}}
-\toprule
-Agent & Model & SR (\%) & Shopping & Shopping Admin & GitLab & Map & Reddit & Multisite \\
-      &       & (\#812) & (\#187)  & (\#182)        & (\#180)& (\#109)& (\#106)& (\#48)    \\
-\midrule
-\textsc{AgentOccam}         & GPT-4-Turbo & 43.1          & 40.6          & 45.6          & 37.8          & 46.8          & 61.3          & 14.6          \\
-\textsc{AgentOccam} + SteP  & GPT-4-Turbo & 41.1          & \textbf{46.5} & 36.3          & 36.7          & 47.7          & 50.9          & \textbf{18.8} \\
-\textsc{AgentOccam} + Judge & GPT-4-Turbo & \textbf{45.7} & 43.3          & \textbf{46.2} & \textbf{38.9} & \textbf{52.3} & \textbf{67.0} & 16.7          \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-Với biến thể \textit{Judge}, tác tử đề xuất nhiều hành động cho mỗi bước,
-rồi gọi LLM thêm một lượt để chọn một hành động trong danh sách. Trên
-cùng 812 tác vụ, tỷ lệ hoàn thành đạt 45,7\%, tăng 2,6 điểm phần trăm so
-với AgentOccam.
-Lượt đánh giá thêm cho phép cân nhắc một phương án mà tác tử có thể đã bỏ
-qua nếu phải chọn ngay. Lợi ích đó vẫn phụ thuộc vào tập ứng viên: nếu
-danh sách thiếu thao tác cần thiết ở bước hiện tại, bộ đánh giá cũng chỉ
-có thể chọn trong các phương án còn lại.
 
 \begin{thebibliography}{99}
 \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
