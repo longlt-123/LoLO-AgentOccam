@@ -51,9 +51,11 @@
 \makecovers
 
 \begin{preamble}{Lời nói đầu}
-Một tác tử web cần biến yêu cầu bằng ngôn ngữ tự nhiên thành một chuỗi thao tác trên trình duyệt. Kết quả của mỗi thao tác thay đổi thông tin mà tác tử nhìn thấy và những lựa chọn có thể thực hiện tiếp theo. Bài báo \emph{AgentOccam: A Simple Yet Strong Baseline for LLM-Based Web Agents} của Ke Yang và cộng sự, công bố tại ICLR 2025, nghiên cứu vai trò của cách biểu diễn trang web, bộ lệnh và lịch sử trong vòng lặp này \cite{yang-agentoccam}.
+Agent web là chương trình dùng LLM để làm việc trên trình duyệt thay cho người dùng. Người dùng đưa ra một yêu cầu bằng ngôn ngữ tự nhiên, agent đọc trang web, chọn một hành động như click hay nhập chữ, rồi đọc trang mới và làm tiếp cho đến khi xong việc. Mỗi hành động làm trang web thay đổi, nên những gì agent thấy và có thể làm ở bước sau cũng thay đổi theo.
 
-Báo cáo trình bày bối cảnh nghiên cứu, phân tích phương pháp AgentOccam, diễn giải thực nghiệm của nhóm tác giả, thảo luận phạm vi áp dụng của các kết quả đồng thời còn có phần cài đặt và tái hiện cũng như cải tiến của nhóm.
+Báo cáo này tìm hiểu bài báo \emph{AgentOccam: A Simple Yet Strong Baseline for LLM-Based Web Agents} của Ke Yang và cộng sự, công bố tại ICLR 2025 \cite{yang-agentoccam}. Ý tưởng chính của bài báo khá đơn giản: không thêm module hay thêm LLM, mà chỉ căn chỉnh cách mô tả trang web, tập hành động và lịch sử đưa vào LLM sao cho LLM dễ hiểu và dễ dùng hơn.
+
+Báo cáo gồm các phần: bối cảnh bài toán, các nghiên cứu liên quan, phương pháp AgentOccam, thực nghiệm của nhóm tác giả và thảo luận về phạm vi áp dụng. Bên cạnh đó, nhóm em cũng trình bày phần cài đặt, chạy lại kết quả và một cải tiến nhỏ của nhóm.
 \end{preamble}
 
 \begin{preamble}{Lời cam đoan}
@@ -240,18 +242,17 @@ Những bộ đánh giá trên cho phép đặt câu hỏi ở các mức khác 
 
 \section{Tổng quan phương pháp}\label{sec:3.1}
 
-AgentOccam là một agent web dựa trên LLM. Khác với các hướng trước, nó không thêm mô-đun nào lên LLM nền: quy trình chỉ gồm đưa quan sát web vào một LLM đa dụng qua API và dùng trực tiếp đầu ra của LLM làm hành động. Ý tưởng cốt lõi là căn chỉnh tác vụ web, vốn đòi hỏi embodiment, với bản chất tĩnh và thiên về văn bản của dữ liệu huấn luyện LLM. Việc căn chỉnh gồm hai phần: căn chỉnh không gian hành động (mục~\ref{sec:3.1.2}), làm tập lệnh gọn hơn, giảm nhu cầu về embodiment và cho LLM tự lập kế hoạch; căn chỉnh không gian quan sát (mục~\ref{sec:3.1.3}), làm mô tả trang ngắn mà vẫn đủ thông tin, đồng thời chọn lọc phần tử và bước quan trọng để giữ trong bộ nhớ của agent.
+AgentOccam là một agent web được phát triển dựa trên ý tưởng đơn giản: căn chỉnh đầu vào và đầu ra của LLM, không thêm bất kì module lên LLM hoặc thêm nhiều LLM cho mỗi nhiệm vụ. Bởi bản chất LLM quen làm việc với văn bản, nên đầu vào là mô tả trang web được rút gọn nhưng vẫn giữ đủ thông tin, đầu ra được loại bỏ các hành động mà LLM không quen dùng. Bên cạnh đó còn có các chức năng chứ lên kế hoạch bằng cây kế hoạch, chọn phần tử quan trọng mỗi bước.
 
 \subsection{Mô hình hóa bài toán}\label{sec:3.1.1}
 
-Tương tác web được mô hình hoá thành POMDP (Partially Observable Markov Decision Process) $\langle O, S, A, P, R, p_0, \gamma \rangle$, trong đó $O$ là không gian quan sát, $S$ là không gian trạng thái, $A$ là không gian hành động, $P$ là hàm chuyển trạng thái tất định ($s_{t+1} = P(s_t, a_t)$), $R$ là hàm phần thưởng cho biết tác vụ thành công hay thất bại, $p_0$ là phân phối trạng thái ban đầu và $\gamma$ là hệ số chiết khấu.
-
-Ở bước $t$, môi trường ở trạng thái $s_t$; agent chỉ nhận được quan sát $o_t \in O$ và chọn hành động $a_t \in A$ theo chính sách $\pi(a_t \mid h_t)$, với $h_t = \{o_0, o_1, \dots, o_t\}$ là lịch sử quan sát. Do một quan sát không phản ánh hết trạng thái, agent phải dựa vào lịch sử. Mục tiêu là tìm chính sách $\pi$ cực đại hoá kỳ vọng tổng phần thưởng tích luỹ.
-
+Bài toán được mô hình hóa thành POMDP (Partially Observable Markov Decision Process) $\langle O, S, A, P, R, p_0, \gamma \rangle$. Trong đó $O$ là không gian quan sát, $S$ là không gian trạng thái, $A$ là không gian hành động, $P$ là hàm chuyển trạng thái, $R$ là phần thưởng, $p_0$ là phân phối trạng thái ban đầu và $\gamma$ là hệ số chiết khấu.
+Ở mỗi bước, trang web có một trạng thái nhất định, agent nhận được một quan sát (Partially Observable tức quan sát này chỉ chiếm một phần trong trạng thái của trang web, agent phải dựa vào cả quan sát hiện tại và lịch sử quan sát) và sau đó đưa ra hành động theo chính sách $\pi$.
 \begin{equation*}
 \pi\big(g(a_t) \mid h_t\big) = \pi_{\text{LLM}}\big(a_t \mid f(h_t)\big)
 \end{equation*}
-\noindent trong đó $a_t$ ở vế phải là văn bản hành động do LLM sinh ra, $f$ biến đổi lịch sử quan sát $h_t$ thành prompt cho LLM (căn chỉnh quan sát), $g$ dịch $a_t$ thành lệnh trình duyệt thực thi được (căn chỉnh hành động); cả hai đều là hàm rule-based. Bài báo gọi đây là bài toán căn chỉnh không gian quan sát và hành động: mọi thay đổi chỉ nằm ở quan sát và hành động, toàn bộ phương pháp là việc thiết kế hàm $f$ và $g$.
+Mục tiêu bài toán là cực đại hóa tổng phần thưởng bằng cách tối ưu hàm f - rút gọn không gian quan sát và hàm g - rút gọn hành động của LLM.
+
 
 \begin{figure}[!htbp]{Tổng quan AgentOccam}\label{fig:3.1}
 \centering
@@ -260,13 +261,13 @@ Tương tác web được mô hình hoá thành POMDP (Partially Observable Mark
 
 \subsection{Căn chỉnh không gian hành động}\label{sec:3.1.2}
 
-Không gian hành động là tập lệnh hợp lệ agent dùng để tương tác với web. WebArena hỗ trợ ba nhóm: hành động cơ bản (click, type…), thao tác thẻ (tab\_focus…) và thao tác trang (go\_back…). Từ các lỗi thường gặp, tác giả rút ra hai vấn đề: (i) có những hành động mà LLM khó hiểu và hay dùng sai; (ii) tác vụ phải đi qua nhiều nhánh đòi hỏi khả năng ghi nhớ và lập kế hoạch. Vấn đề (i) được giải quyết bằng cách bỏ và gộp hành động. Với vấn đề (ii), AgentOccam thêm hành động để LLM tự sinh kế hoạch và quản lý luồng công việc. Các thay đổi gồm ba bước.
+Không gian hành động là tập hợp hành động LLM có thể đưa ra để tương tác với trang web, gồm có ba nhóm: hành động cơ bản, thao tác tab và thao tác trang. Theo tác giả, có hai vấn đề chính. Vấn đề đầu tiên là có những hành động LLM hay dùng sai do không quen thuộc, không xuất hiện nhiều trong dữ liệu huấn luyện. Vấn đề thứ hai là nhiệm vụ yêu cầu đi qua nhiều nhánh, agent cần phải có khả năng ghi nhớ và lập kế hoạch.
 
-\textbf{Bỏ hành động không thiết yếu (bước 1):} Loại các hành động có thể thay bằng hành động khác hoặc gộp nhiều hành động thành một mà vẫn đủ khả năng biểu đạt: bỏ noop (không làm gì) vì thường gây xao nhãng; bỏ các thao tác thẻ (chuyển, mở, đóng thẻ) vì chỉ cần trong số ít tác vụ multi-site dùng hai thẻ; hạn chế go\_forward và goto vì agent nhớ kém quan hệ giữa URL và nội dung trang. Đồng thời thêm note để ghi lại quan sát quan trọng cho kết luận sau, stop để agent tự kết thúc kèm câu trả lời, và go\_home cho tác vụ multi-site để về thẳng trang chủ liệt kê mọi site.
+\textbf{Bỏ hành động không thiết yếu (bước 1):} Loại bỏ các hành động không cần thiết, có thể kể đến như noop (không làm gì), gây xao nhãng cho LLM. Bỏ các thao tác tab vì phần lớn các nhiệm vụ không cần sử dùng nhiều thẻ. Bỏ go\_forward và goto vì agent nhớ quan hệ giữa URL và nội dung trang kém. Tác giả cũng thêm note để ghi lại quan sát quan trọng, stop để kết thúc kèm câu trả lời, go\_home để về trang chủ.
 
-\textbf{Bỏ các hành động đòi hỏi embodiment (bước 2):} Loại các hành động cần nhiều hiểu biết về embodiment và trừu tượng hoá thao tác cấp thấp: bỏ hover và press (bấm tổ hợp phím, thường là phím tắt) vì muốn dùng đúng, LLM phải hình dung vị trí chuột hay thao tác bàn phím, điều nó không học được khi huấn luyện. Bỏ scroll, thay bằng nạp toàn bộ trang làm trạng thái web, vì agent hay cuộn vô định và lặp lại khi liên kết cần tìm không nằm ở đầu trang. Với menu thả xuống, thay vì chọn menu rồi chọn mục, chỉ cần một lệnh click vào id của mục muốn chọn.
+\textbf{Bỏ các hành động trừu tượng (bước 2):} Một số các hành động như hover và press vì LLM hay dùng sai, do các hành động này hiếm khi xuất hiện trong quá trình huấn luyện. Bỏ hành động scroll, bởi khi LLM không biết làm gì thì thường kẹt trong một vòng lặp cuộn lên cuộn xuống liên tục, thay vào đó LLM sẽ được nạp toàn bộ trang. Với menu thả xuống, giờ chỉ cần click vào id mục muốn chọn thay vì hai thao tác.
 
-\textbf{Lập kế hoạch bằng sinh (bước 3):} Nhiều tác vụ phải đi qua nhiều trang, ví dụ tạo yêu cầu hoàn tiền cho sản phẩm hỏng: cần lấy mã đơn và số tiền ở trang đơn hàng rồi gửi ở trang Contact Us. AgentOccam thêm hai hành động branch và prune để sinh kế hoạch dạng cây (cây kế hoạch) và lưu lại cho các bước sau. Gốc cây là mục tiêu tác vụ. branch [id cha] [ý định] tạo kế hoạch con dưới một nút, chia mục tiêu lớn thành các mục tiêu nhỏ dễ xử lý; prune [id kế hoạch cần quay lại] [lý do] bỏ kế hoạch hiện tại, thường sau nhiều lần thất bại, để quay về một kế hoạch trước và tìm hướng khác. Kế hoạch đang được thực hiện gọi là active plan.
+\textbf{Thêm lập kế hoạch (bước 3):} Nhiều nhiệm vụ yêu cầu agent phải đi qua nhiều trang. AgentOccam thêm hai hành động branch và prune để sinh kế hoạch dạng cây (cây kế hoạch). Gốc cây là mục tiêu tác vụ. branch [id cha] [nội dung] tạo kế hoạch con, chia mục tiêu lớn thành các mục tiêu nhỏ dễ xử lý; prune [id kế hoạch cần quay lại] [lý do] bỏ kế hoạch hiện tại (thường sau nhiều lần thất bại) để quay về một kế hoạch trước và tìm hướng khác. Kế hoạch đang được thực hiện gọi là active plan.
 
 \begin{figure}[!htbp]{Căn chỉnh không gian hành động.}\label{fig:3.2}
 \centering
@@ -275,20 +276,18 @@ Không gian hành động là tập lệnh hợp lệ agent dùng để tương 
 
 \subsection{Căn chỉnh không gian quan sát}\label{sec:3.1.3}
 
-Không gian quan sát của agent gồm mục tiêu tác vụ, chỉ dẫn, các tương tác trước và mô tả trang hiện tại (Hình~\ref{fig:3.3}). Hai phần cuối tốn nhiều token nhất, tăng theo độ dài trang và độ dài lịch sử. Ngữ cảnh dài vừa tăng chi phí suy luận, vừa khiến LLM khó trích thông tin chính xác, nên căn chỉnh quan sát nhắm vào hai yếu tố này qua ba bước (Hình~\ref{fig:3.4}).
+Không gian quan sát của agent gồm mục tiêu tác vụ, chỉ dẫn, các tương tác trước và mô tả trang hiện tại (Hình~\ref{fig:3.3}). Không gian quan sát lớn tăng chi phí suy luận và khiến LLM khó trích thông tin chính xác, nên căn chỉnh quan sát nhắm việc rút gọn nội dung sao cho vẫn đủ thông tin, chọn lọc lịch sử quan trọng.(Hình~\ref{fig:3.4}).
 
 \begin{figure}[!htbp]{Các thành phần trong prompt của agent.}\label{fig:3.3}
 \centering
 \includegraphics[width=\textwidth]{arXiv/Figures/fig_agent_prompt.pdf}
 \end{figure}
 
-\textbf{Đơn giản hoá quan sát trang (bước 1):} Đa số agent chỉ dùng văn bản biểu diễn trang bằng HTML hoặc accessibility tree. Các định dạng này được thiết kế để nạp và hiển thị giao diện nên chứa nhiều token định dạng, dài và lặp. AgentOccam gộp phần tử mô tả (ví dụ StaticText [761] 'My Account') vào phần tử tương tác cùng nhãn (link [1312] 'My Account'), rồi chuyển bảng và danh sách sang Markdown để bỏ các token cấu trúc lặp lại như columnheader, gridcell. Kết quả gọn hơn mà vẫn giữ nguyên thông tin.
+\textbf{Đơn giản hoá quan sát trang:} Đa số agent chỉ dùng văn bản biểu diễn trang bằng HTML hoặc accessibility tree. Các định dạng này được thiết kế để nạp và hiển thị giao diện nên chứa nhiều định dạng, dài và lặp. AgentOccam gộp phần tử mô tả (ví dụ StaticText [761] 'My Account') vào phần cùng nhãn (link [1312] 'My Account'), rồi chuyển bảng và danh sách sang Markdown để bỏ các token cấu trúc lặp lại như columnheader, gridcell.
 
-\textbf{Phát lại lịch sử có chọn lọc:} Lịch sử quan sát và hành động là cần thiết để agent hành động nhất quán trong tác vụ dài, vì mỗi quan sát chỉ phản ánh một phần trạng thái và thông tin quan trọng có thể không còn trên trang hiện tại. Nhưng lịch sử làm ngữ cảnh dài ra, khó suy luận và tốn chi phí. AgentOccam chỉ giữ thông tin quan trọng nhất theo hai luật độc lập, dựa trên pivotal node và cây kế hoạch:
+\textbf{Phát lại lịch sử có chọn lọc:} Lịch sử quan sát và hành động giúp agent hành động nhất quán xuyên suốt tác vụ. Tuy nhiên, lịch sử dài cũng khiến LLM khó suy luận, tốn chi phi. Vì vậy AgentOccam chỉ giữ lịch sử quan trọng dựa trên privotal node và cây kế hoạch. Trên một trang, chỉ có một phần nhỏ nội dung liên quan đến nhiệm vụ hiện tại, vì vậy LLM được yêu cầu liệt kê thêm id các quần tử quan trọng (phần tử này là privotal node), tổ tiên, anh em và con của phần tử này cũng được giữ lại.
 
-\textbf{Phát lại phần tử trên một trang bằng pivotal node (bước 2):} Trên một trang, chỉ một phần nhỏ nội dung liên quan đến tác vụ. Ví dụ, khi cần tìm các đánh giá trong ba tháng gần đây thì các đánh giá cũ hay liên kết Contact Us là thừa. Vì vậy, mỗi khi sinh hành động, LLM được yêu cầu liệt kê thêm id các phần tử quan trọng trên trang (pivotal node) trong trường Observation Highlight, ví dụ phần tử chứa thông tin cần tìm hoặc ô và nút tìm kiếm. Vì trang web có cấu trúc cây (DOM), mã sẽ tự động giữ lại các pivotal node cùng các nút tổ tiên, anh em và con cháu của chúng, còn lại bỏ đi. Bản rút gọn này được dùng làm lịch sử ở các bước sau, giúp prompt ngắn hơn và ít nhiễu hơn.
-
-\textbf{Phát lại các trang trước bằng cây kế hoạch (bước 3):} Không phải bước nào trước đó cũng cần cho bước hiện tại. Khi agent dùng branch để tạo một kế hoạch con mới, prompt chỉ giữ lại các bước thuộc kế hoạch đó (active plan); các bước và quan sát của những kế hoạch trước bị ẩn đi. Nhờ vậy agent chỉ tập trung vào việc đang làm.
+\textbf{Phát lại các trang trước bằng cây kế hoạch:} Không phải bước nào trước đó cũng cần cho bước hiện tại. Khi agent dùng branch để tạo một kế hoạch con mới, prompt chỉ giữ lại các bước thuộc kế hoạch đó (active plan); các bước và quan sát của những kế hoạch trước bị ẩn đi. Nhờ vậy agent chỉ tập trung vào việc đang làm.
 
 \begin{figure}[!htbp]{Căn chỉnh không gian quan sát.}\label{fig:3.4}
 \centering
@@ -301,7 +300,7 @@ Phần này lần lượt giải thích các thành phần trong các hình ở 
 
 \subsection{Tương tác giữa agent và môi trường (Hình~\ref{fig:3.1})}\label{sec:3.2.1}
 
-Hình~\ref{fig:3.1} gồm hai vùng ngăn cách bởi đường nét đứt: bên trái là agent, bên phải là môi trường (web server). Vòng tương tác diễn ra như sau. Web server trả về quan sát gốc (Original Observation) dạng accessibility tree, có nhiều dòng lặp như StaticText trùng nhãn với link. Quan sát này đi qua khối căn chỉnh ở giữa (AgentOccam: Action and Observation Space Alignment) và được rút gọn thành quan sát đã căn chỉnh (Aligned Observation), tức $o_t$ đưa vào LLM. Chính sách LLM (LLM Policy) đọc mục tiêu tác vụ và quan sát rồi sinh hành động $a_t$, chọn trong tập hành động đã căn chỉnh (Aligned Actions: click, type, note, stop, go\_back, branch, prune). Hành động này được dịch thành lệnh trong tập hành động gốc của môi trường (Original Actions: click, new\_tab, go\_back…) để thực thi trên web server, rồi vòng lặp tiếp tục. Ô nền xám phía sau LLM Policy (Previous Approaches: Compound LLM Policy) nhắc rằng các hướng trước cải tiến chính sách bằng cách ghép thêm mô-đun, vai trò hay chiến lược, còn AgentOccam giữ nguyên một LLM và chỉ thay đổi khối căn chỉnh nằm giữa LLM và môi trường.
+Hình~\ref{fig:3.1} gồm hai vùng ngăn cách bởi đường nét đứt: bên trái là agent, bên phải là web server. Web server trả về quan sát gốc dạng accessibility tree, có nhiều dòng lặp như StaticText trùng nhãn với link. Quan sát này đi qua khối căn chỉnh ở giữa và được rút gọn thành quan sát đã căn chỉnh. LLM Policy đọc mục tiêu tác vụ và quan sát rồi sinh hành động, chọn trong tập hành động đã căn chỉnh. Hành động này được dịch thành lệnh trong tập hành động gốc của môi trường để thực thi trên web server, rồi vòng lặp tiếp tục.
 
 \subsection{Căn chỉnh không gian hành động (Hình~\ref{fig:3.2})}\label{sec:3.2.2}
 
@@ -324,17 +323,16 @@ Lập kế hoạch & (không có) & branch [id] [intent], prune [id] [reason] \\
 
 \subsection{Prompt của agent (Hình~\ref{fig:3.3})}\label{sec:3.2.3}
 
-Prompt gồm hai phần. Phần chỉ dẫn chung mô tả nhiệm vụ, định dạng đầu ra và danh sách hành động hợp lệ. Phần thông tin trực tuyến gồm bước hiện tại, mục tiêu, cây kế hoạch, các tương tác trước và quan sát hiện tại; hai thành phần cuối chiếm nhiều token nhất, ứng với độ dài trang và độ dài lịch sử. LLM trả lời theo năm trường: tóm tắt lịch sử, mô tả quan sát, lý do, hành động (đúng một lệnh) và Observation Highlight (danh sách pivotal node).
+Prompt gồm hai phần. Phần chỉ dẫn chung mô tả nhiệm vụ, định dạng đầu ra và danh sách hành động hợp lệ. Phần thông tin trực tuyến gồm bước hiện tại, mục tiêu, cây kế hoạch, các tương tác trước và quan sát hiện tại; hai thành phần cuối chiếm nhiều token nhất, ứng với độ dài trang và độ dài lịch sử. LLM trả lời theo năm phần: tóm tắt lịch sử, mô tả quan sát, lý do, hành độngvà Observation Highlight (danh sách pivotal node).
 
 \subsection{Căn chỉnh không gian quan sát (Hình~\ref{fig:3.4})}\label{sec:3.2.4}
 
-Hình~\ref{fig:3.4} có ba phần ứng với ba bước ở mục~\ref{sec:3.1.3}. Phần trên (bước 1) đặt mô tả trang gốc cạnh bản đã rút gọn: các dòng StaticText trùng nhãn bị gộp, bảng Orders với nhiều dòng columnheader, gridcell được thay bằng vài dòng Markdown. Phần dưới bên trái (bước 2) vẽ cây phần tử của một trang: pivotal node được giữ cùng nút tổ tiên, anh em, con cháu; các nút khác bị ẩn. Phần dưới bên phải (bước 3) vẽ cây kế hoạch cùng các bước gắn với từng kế hoạch: chỉ các bước thuộc active plan hiện trong lịch sử, các bước khác bị ẩn.
+Hình~\ref{fig:3.4} có ba phần ứng với ba bước ở mục~\ref{sec:3.1.3}. Phần trên đặt mô tả trang gốc cạnh bản đã rút gọn: các dòng StaticText trùng nhãn bị gộp, bảng Orders với nhiều dòng columnheader, gridcell được thay bằng Markdown. Phần dưới bên trái vẽ cây phần tử của một trang: pivotal node được giữ cùng nút tổ tiên, anh em, con cháu; các nút khác bị ẩn. Phần dưới bên phải vẽ cây kế hoạch cùng các bước: chỉ các bước thuộc active plan hiện trong lịch sử, các bước khác bị ẩn.
 
 \section{Ví dụ}\label{sec:3.3}
 
-Các ví dụ sau lấy từ bài báo, minh hoạ lần lượt ba kỹ thuật của khối căn chỉnh quan sát.
 
-\textbf{Đơn giản hoá quan sát trang:} Ví dụ thứ nhất là phần đầu trang của OneStopShop. Trong accessibility tree gốc, mỗi link đi kèm một hoặc nhiều dòng StaticText lặp lại đúng nhãn của nó:
+\textbf{Đơn giản hoá quan sát trang:} Ví dụ thứ nhất là phần đầu trang của OneStopShop. Trong accessibility tree gốc, mỗi link đi kèm một hoặc nhiều dòng StaticText lặp lại:
 
 \begin{codeblock}
 RootWebArea [1] 'Wireless Headphones' [focused: True]
@@ -358,7 +356,7 @@ RootWebArea 'Wireless Headphones'
   text 'Welcome, Emma Lopez!'
 \end{codeblock}
 
-Ví dụ thứ hai là bảng đơn hàng. Trong accessibility tree gốc, mỗi ô của bảng tốn hai dòng (columnheader hoặc gridcell, kèm StaticText lặp lại):
+Ví dụ thứ hai là bảng đơn hàng. Trong accessibility tree gốc, mỗi ô của bảng tốn hai dòng:
 
 \begin{codeblock}
 table 'Orders'
@@ -431,7 +429,7 @@ ACTION: type [12] [Dean of the School of Engineering Stanford University email] 
 OBSERVATION HIGHLIGHT: 12, 272
 \end{codeblock}
 
-Hai pivotal node là ô tìm kiếm (combobox 12) và nút Google Search (button 272). Ở bước sau, trang đã chuyển sang kết quả tìm kiếm. Khi đưa bước này vào lịch sử, mã chỉ giữ hai pivotal node cùng nút tổ tiên (RootWebArea, search) và nút anh em (ba nút còn lại trong khung search); các liên kết ở đầu và chân trang bị loại. Phần lịch sử của bước đầu trong prompt chỉ còn:
+Hai pivotal node là ô tìm kiếm (combobox 12) và nút Google Search (button 272). Phần lịch sử của bước đầu trong prompt chỉ còn:
 
 \begin{codeblock}
 RootWebArea 'Google'
@@ -460,7 +458,7 @@ Khi kế hoạch [3] là active plan, prompt chỉ chứa các bước thuộc [
 \section{Câu hỏi nghiên cứu}\label{sec:4.1}
 
 \begin{itemize}
-\item \textbf{RQ1:} AgentOccam hoạt động tốt thế nào so với các agent trước và cùng thời?
+\item \textbf{RQ1:} AgentOccam hoạt động tốt thế nào so với các agent trước và cùng thời điểm?
 \item \textbf{RQ2:} Mỗi thay đổi về hành động và quan sát đóng góp bao nhiêu?
 \item \textbf{RQ3:} Có thể kết hợp AgentOccam với chiến lược agent khác không?
 \end{itemize}
@@ -503,22 +501,22 @@ AgentOccam & Không & Không & Không & Không & Không \\
 
 \subsection{Cấu hình}\label{sec:4.2.3}
 
-Mô hình nền là GPT-4-Turbo (gpt-4-turbo-2024-04-09), chỉ dùng văn bản, zero-shot. Độ đo chính là tỉ lệ thành công (SR); độ đo phụ gồm tần suất hành động, số token quan sát mỗi bước (tokenizer GPT-2) và số bước mỗi tác vụ. Ablation cộng dồn lần lượt: ↓ Actions, + X Scrolling, + Obs Opt., + History, + Planning (AgentOccam).
+Mô hình nền là GPT-4-Turbo, chỉ dùng văn bản, zero-shot. Độ đo chính là tỉ lệ thành công (SR); độ đo phụ gồm tần suất hành động, số token mỗi bước và số bước mỗi tác vụ. Ablation cộng dồn lần lượt: ↓ Actions, + X Scrolling, + Obs Opt., + History, + Planning (AgentOccam).
 
 \subsection{Cài đặt và tái hiện}\label{sec:4.2.4}
 
-Mã nguồn và quỹ đạo của bài báo được công bố tại \url{https://github.com/amazon-science/AgentOccam}~\cite{agentoccamcode}. Kết quả có thể dao động nhẹ giữa các lần chạy.
+Mã nguồn bài báo: \url{https://github.com/amazon-science/AgentOccam}~\cite{agentoccamcode}.
 
-\textbf{Tái hiện của nhóm:} Nhóm chạy lại AgentOccam từ mã nguồn công bố, nhưng thay GPT-4-Turbo bằng mô hình mã nguồn mở Qwen3-14B. Cấu hình như sau:
+\textbf{Tái hiện của nhóm:} Nhóm chạy lại AgentOccam, thay GPT-4-Turbo bằng mô hình mã nguồn mở Qwen3-14B. Cấu hình như sau:
 \begin{itemize}
 \item \textbf{Môi trường web:} site Shopping của WebArena, chạy bằng Docker trên máy cá nhân.
 \item \textbf{Mô hình:} Qwen3-14B được phục vụ bằng vLLM qua API tương thích OpenAI, trên một GPU RTX 3090 24 GB thuê từ Vast.ai; độ dài ngữ cảnh tối đa 16{,}384 token. AgentOccam trên máy cá nhân gọi tới mô hình qua SSH tunnel.
-\item \textbf{Agent:} giữ nguyên cấu hình AgentOccam đầy đủ (hành động click, type, go\_back, note, stop, branch, prune; pivotal node; lịch sử 3 bước gần nhất); tối đa 15 bước mỗi tác vụ.
+\item \textbf{Agent:} giữ nguyên cấu hình AgentOccam đầy đủ; tối đa 15 bước mỗi tác vụ.
 \item \textbf{Tập tác vụ:} 60 tác vụ Shopping của WebArena, thuộc 16 template, chấm bằng bộ đánh giá của WebArena.
 \end{itemize}
 
-Kết quả: agent thành công 28/60 tác vụ, tức SR 46.67\%. Con số này không so sánh trực tiếp được với SR 40.6\% của bài báo trên Shopping, vì nhóm chỉ chạy 60 trên 187 tác vụ và dùng mô hình khác. Bảng~\ref{tab:4.repro} so sánh chi phí giữa các tác vụ thành công và thất bại; Bảng~\ref{tab:4.repro-template} cho SR theo từng template.
-Phụ lục~\ref{app:stopguard} trình bày kết quả khi bổ sung StopGuard trên cùng 60 tác vụ.
+Kết quả: agent thành công 28/60 tác vụ, tức SR 46.67\%.
+Bảng~\ref{tab:4.repro} so sánh chi phí giữa các tác vụ thành công và thất bại; Bảng~\ref{tab:4.repro-template} cho SR theo từng template.
 
 \begin{table}[!htbp]{Chi phí khi tái hiện AgentOccam với Qwen3-14B trên 60 tác vụ Shopping}\label{tab:4.repro}
 \centering
@@ -733,6 +731,7 @@ Mẫu tác vụ hoàn tiền số~154 của bài báo cho thấy việc chọn t
 Cũng có lúc điều đáng quên lại là cả một hướng đi. Ở tác vụ GitLab số~563, sau nhiều lần thử nút \textit{Create project} không thành công, tác tử dùng \texttt{prune} để rời hướng đang bế tắc~\cite[mục~5, câu hỏi~2(v), tr.~9]{yang-agentoccam}. Cùng với \texttt{branch} để mở nhánh kế hoạch, cơ chế này cho phép hệ thống lọc các bước lịch sử theo nhánh đang xét.
 
 Nhưng điều đó đánh đổi lại là một quyết định khó khăn hơn: khi nào nên dùng \texttt{branch} và \texttt{prune}? Nếu tác tử mở nhánh quá sớm, nó có thể bỏ qua một cách giải đơn giản hơn. Nếu mở nhánh quá muộn, nó có thể phải quay lại nhiều lần. Bài báo không chỉ ra cách chọn thời điểm tối ưu, nhưng nhóm tác giả nhận thấy việc giữ lịch sử theo nhánh giúp mô hình tránh lặp lại các bước đã thử. Nhưng điều đó chỉ đúng với mô hình lớn như gpt-4o mà bài báo dùng, còn với mô hình nhỏ như qwen3-14b mà nhóm thực nghiệm thì việc nhìn lịch sử đôi khi làm mô hình quá tự tin và ảo giác dẫn đến nhiều quyết định sai sót.
+
 \section{Sự phụ thuộc vào quyết định của LLM}
 
 Trong lần chạy lại của nhóm, một người dùng hỏi ngày mua hàng đầu tiên. Ở tác vụ Shopping số~117, AgentOccam dùng Qwen3-14B mở đúng trang tài khoản, trong trang đó có hiện trước năm đơn gần nhất đã đặt và nếu muốn đọc toàn bộ lịch sử đơn hàng thì phải vào mục “Lịch sử đơn hàng”. Nhưng mô hình chỉ đọc 5 đơn gần nhất đó rồi trả lời ngày 11/3/2023.Thực chất đơn hàng đầu tiên có ngày 2/3/2022 lại nằm sâu trong lịch sử đơn hàng. Tác tử đã đọc được một dữ kiện mặc dù nó chính xác nhưng sai mục tiêu và lại dùng nó để kết luận về toàn bộ lịch sử mua hàng. Hơn thế nữa, mặc dù nếu tác tử đã chọn đúng hết những quyết định nhưng vấn đề còn lại là liệu kết quả của LLM có tính đúng không, ví dụ như tác vụ "tính tổng số tiền đã đặt", mặc dù đã quét qua đầy đủ các đơn hàng nhưng khi tính toán tổng số tiền vẫn có thể bị sai do LLM tính toán sai.
