@@ -854,6 +854,33 @@ Nhóm tác giả AgentOccam.
 
 \appendix
 \chapter{StopGuard: kiểm tra bằng chứng trước khi dừng}\label{app:stopguard}
+Mỗi khi tác tử đề xuất lệnh \texttt{stop}, nhật ký ghi quyết định của
+StopGuard vào trường \texttt{stop\_guard}. Dấu chấm trong
+\texttt{stop\_guard.allowed} cho biết \texttt{allowed} là một trường con.
+
+\begin{table}[H]{Các cờ và thuật ngữ dùng trong phần StopGuard}\label{tab:stopguard-thuat-ngu}
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.39\linewidth}>{\raggedright\arraybackslash}p{0.57\linewidth}@{}}
+\toprule
+\textbf{Tên} & \textbf{Ý nghĩa} \\
+\midrule
+\texttt{evidence\_gated} & Chế độ kiểm tra bằng chứng trước khi cho phép tác tử dừng. \\
+\texttt{proposed\_action}, \texttt{action} & Lần lượt là hành động tác tử đề xuất và hành động được gửi đi. Khi lệnh dừng bị chặn, \texttt{action} là chuỗi rỗng. \\
+\texttt{stop\_guard.allowed} & Quyết định cho đề xuất hiện tại. Giá trị \texttt{true} cho phép thực hiện lệnh dừng, còn \texttt{false} chặn lệnh đó. \\
+\texttt{stop\_guard.feedback} & Khi chặn lệnh dừng, bộ kiểm tra dùng trường này để báo cho tác tử biết còn thiếu bằng chứng nào. \\
+\texttt{stop\_guard.reason} & Mã lý do của quyết định. Ví dụ, \texttt{full\_coverage} nghĩa là đã thấy đủ lịch sử đơn hàng, còn \texttt{insufficient\_evidence} nghĩa là còn thiếu bằng chứng. \\
+\texttt{complete} & Cờ cho biết đã ghi nhận đủ các đơn ở mọi vị trí trong lịch sử đang xét hay chưa. Cờ vẫn có thể là \texttt{False} khi một câu hỏi cụ thể đã đủ căn cứ để dừng. \\
+\texttt{requested\_date\_\allowbreak range\_covered} & Lý do cho phép dừng khi các đơn đã đọc đủ để xác định kết quả cho toàn bộ khoảng ngày được hỏi. \\
+\texttt{date\_range}, \texttt{sort\_direction} & Ngày đầu và ngày cuối của khoảng cần xét, cùng chiều sắp xếp theo ngày. Giá trị \texttt{descending} chỉ thứ tự từ mới đến cũ. \\
+\texttt{prefix\_items}, \texttt{boundary\_order\_id} & Số đơn đã đọc liên tiếp từ đầu lịch sử và mã của đơn cuối trong đoạn đó. \\
+\texttt{matching\_order\_ids} & Danh sách mã đơn thỏa các điều kiện của câu hỏi trong đoạn đã đọc. Hai dấu ngoặc \texttt{[]} biểu thị danh sách rỗng. \\
+\texttt{rejection\_count} & Số lần StopGuard đã chặn đề xuất dừng trong tác vụ, tính cả lần vừa bị chặn. \\
+\texttt{insufficient\_evidence\_\allowbreak budget\_exhausted} & Lý do kết thúc tác vụ khi đã hết số bước cho phép mà đề xuất dừng vẫn bị chặn vì thiếu bằng chứng. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Mô tả vấn đề}
 
 Trong tác vụ Shopping số~117, người dùng hỏi ngày mua hàng đầu tiên.
