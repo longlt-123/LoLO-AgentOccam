@@ -168,9 +168,9 @@ Báo cáo phân tích và tái hiện AgentOccam~\cite{yang-agentoccam} trên We
 
 Một hướng nghiên cứu là kết hợp suy luận với hành động trong quá trình duyệt web. ReAct cho phép tác tử xen kẽ các bước suy luận và hành động, rồi dựa vào phản hồi từ môi trường để điều chỉnh kế hoạch~\cite{yao2023react}. Trong nghiên cứu về WebArena, Zhou và cộng sự khảo sát cách dùng Chain-of-Thought (CoT) để hỗ trợ tác tử lựa chọn thao tác tiếp theo trên trình duyệt~\cite{zhou2024webarena}.
 
-Với những yêu cầu gồm nhiều bước, tác tử có thể chia công việc thành các nhiệm vụ nhỏ hoặc vận dụng kinh nghiệm từ những lần thực hiện trước. SteP cho phép tác tử gọi các chính sách chuyên biệt được con người viết sẵn để xử lý từng nhiệm vụ~\cite{sodhi2024step}. Từ lịch sử tương tác, Agent Workflow Memory (AWM) rút ra các quy trình có thể tái sử dụng, còn AutoGuide tạo các chỉ dẫn phù hợp với từng tình huống~\cite{wang2024awm,fu2024autoguide}.
+Với những yêu cầu gồm nhiều bước, tác tử có thể chia công việc thành các nhiệm vụ nhỏ hoặc vận dụng kinh nghiệm từ những lần thực hiện trước. SteP cho phép tác tử gọi các chính sách chuyên biệt được con người viết sẵn để xử lý từng nhiệm vụ~\cite{sodhi2024step}. Từ lịch sử tương tác, Agent Workflow Memory (AWM) rút ra các quy trình có thể tái sử dụng, AutoGuide tạo các chỉ dẫn phù hợp với từng tình huống~\cite{wang2024awm,fu2024autoguide}, còn Agent-E giao việc lập kế hoạch và thao tác trên trình duyệt cho hai tác tử riêng biệt~\cite{zhang2024webpilot,abuelsaad2024agente}.
 
-Khi có nhiều cách để đạt cùng một mục tiêu, tác tử có thể tìm kiếm và đánh giá các hướng đi trước khi chọn hành động. Koh và cộng sự áp dụng tìm kiếm cây để so sánh các trạng thái mà tác tử có thể đạt tới~\cite{koh2024search}. WebPilot kết hợp tìm kiếm cây với sự phối hợp giữa nhiều tác tử, còn Agent-E giao việc lập kế hoạch và thao tác trên trình duyệt cho hai tác tử riêng biệt~\cite{zhang2024webpilot,abuelsaad2024agente}.
+Khi có nhiều cách để đạt cùng một mục tiêu, tác tử có thể tìm kiếm và đánh giá các hướng đi trước khi chọn hành động. Koh và cộng sự áp dụng tìm kiếm cây để so sánh các trạng thái mà tác tử có thể đạt tới~\cite{koh2024search}. WebPilot kết hợp tìm kiếm cây với sự phối hợp giữa nhiều tác tử.
 
 Việc chọn đúng thao tác còn phụ thuộc vào cách hệ thống biểu diễn trang web cho mô hình. WebVoyager kết hợp văn bản với ảnh chụp màn hình có đánh dấu các phần tử tương tác~\cite{he2024webvoyager}. Agent-E cho phép tác tử chọn phần thông tin cần đọc từ cấu trúc trang, chẳng hạn nội dung văn bản hoặc các trường nhập liệu~\cite{abuelsaad2024agente}.
 
@@ -215,13 +215,12 @@ Phụ lục~\ref{app:stopguard} giới thiệu StopGuard, cơ chế nhóm đề 
 \chapter{Các nghiên cứu liên quan}\label{ch:related}
 
 \section{Suy luận và hành động trong môi trường web}
-Hai hướng suy luận được dùng nhiều trong các tác tử dựa trên mô hình ngôn ngữ lớn là Chain-of-Thought (CoT) và ReAct. CoT yêu cầu mô hình sinh ra các bước lập luận trung gian trước khi đưa ra đáp án hoặc hành động cuối cùng. Toàn bộ chuỗi lập luận này được sinh trong cùng một lượt, và đầu ra cuối phụ thuộc vào nó. ReAct mở rộng ý tưởng đó bằng cách xen kẽ lập luận với hành động trong một vòng lặp tương tác: sau mỗi hành động, môi trường trả về quan sát, và quan sát được đưa vào ngữ cảnh để mô hình tiếp tục lập luận. Khác biệt cốt lõi nằm ở chỗ CoT không nhận phản hồi từ môi trường trong quá trình suy luận, còn ReAct thì có.
 
-ReAct của Yao và cộng sự xen kẽ suy luận, hành động và quan sát \cite{yao2023react}. Chẳng hạn, sau khi thực hiện một lượt tìm kiếm, mô hình đọc kết quả và có thể sửa cụm từ tìm kiếm nếu kết quả quá rộng. AgentOccam cũng tương tác với môi trường qua nhiều lượt. Sau khi tác tử nhấp một liên kết, hệ thống gửi cho mô hình bản mô tả của trang mới để mô hình chọn thao tác tiếp theo. AgentOccam tổ chức lại nội dung trang, lược bỏ các phần tử dư thừa và điều chỉnh bộ lệnh mà mô hình có thể sử dụng.
+Chain-of-Thought (CoT) khuyến khích mô hình ngôn ngữ sinh các bước lập luận trung gian trước khi đưa ra kết quả~\cite{wei2022cot}. Trong môi trường web, kỹ thuật này có thể được sử dụng để hỗ trợ tác tử lựa chọn hành động tiếp theo. ReAct của Yao và cộng sự kết hợp quá trình lập luận với hành động và quan sát, cho phép tác tử điều chỉnh quyết định dựa trên phản hồi từ môi trường~\cite{yao2023react}. Chẳng hạn, khi kết quả tìm kiếm quá rộng, tác tử có thể điều chỉnh từ khóa và thực hiện lại việc tìm kiếm.
 
-CoT và ReAct thường được nhắc cùng nhau bởi cả hai dùng lập luận trung gian. CoT mô tả cách đưa các bước lập luận vào quá trình sinh đầu ra. Khi dùng trong một tác tử, đoạn lập luận sẽ đứng trước lệnh được phát ra. ReAct nhấn mạnh sự xen kẽ giữa lập luận với những hành động thực sự nhận thông tin từ môi trường. Giá trị của quan sát nằm ở chỗ nó có thể xác nhận hoặc bác bỏ dự định của mô hình. WebArena có một agent đối chứng mặc định dùng kỹ thuật CoT để chọn lệnh trình duyệt, bản chạy lại của đối chứng này là điểm xuất phát để AgentOccam đo mức cải thiện khi chỉnh biểu diễn \cite{yao2023react,zhou2024webarena,yang-agentoccam}.
+Trong nghiên cứu WebArena, Zhou và cộng sự sử dụng tác tử dựa trên CoT làm đối chứng~\cite{zhou2024webarena}. Yang và cộng sự tái hiện tác tử này để đánh giá mức độ cải thiện khi điều chỉnh không gian quan sát và không gian hành động. AgentOccam vẫn duy trì vòng lặp tương tác giữa mô hình và trình duyệt, đồng thời tổ chức lại nội dung trang web và thu hẹp tập lệnh mà mô hình có thể sử dụng~\cite{yang-agentoccam}.
 
-Một vấn đề còn lại là xác định phần tử cụ thể mà lệnh tác động. Nếu quan sát chứa ba nút giống tên, mô hình cần đọc ngữ cảnh xung quanh để chọn nút ứng với đúng bản ghi. Ảnh chụp màn hình có thể cung cấp vị trí của các nút, cây khả năng truy cập cung cấp vai trò, tên và quan hệ cha con. WebVoyager minh họa lựa chọn thứ nhất khi đưa quan sát thị giác vào quy trình điều khiển. AgentOccam khai thác lựa chọn thứ hai và rút gọn phần văn bản lặp lại. Hai nguồn quan sát có thể chứa những phần thông tin khác nhau về cùng giao diện \cite{he2024webvoyager,yang-agentoccam}.
+Bên cạnh việc xác định hành động tiếp theo, tác tử còn phải nhận diện đúng phần tử cần tương tác trên giao diện. Chẳng hạn, khi nhiều sản phẩm có cùng nút “Thêm vào giỏ hàng”, tác tử cần xác định nút tương ứng với sản phẩm được yêu cầu. WebVoyager sử dụng ảnh chụp màn hình có đánh dấu các phần tử tương tác để hỗ trợ việc nhận diện~\cite{he2024webvoyager}, trong khi AgentOccam khai thác thông tin về vai trò, tên và quan hệ giữa các phần tử trong cây khả năng truy cập~\cite{yang-agentoccam}.
 
 \section{Phân rã tác vụ và tái sử dụng kinh nghiệm}
 Stacked LLM Policies for Web Actions (SteP) của Sodhi và cộng sự (2024) đề xuất xếp chồng các chính sách gọi đến LLM thành một ngăn xếp \cite{sodhi2024step}. Ở một thời điểm, chính sách trên đỉnh ngăn xếp có thể thực thi lệnh tương tác, gọi chính sách con hoặc kết thúc để trả quyền cho chính sách đang chờ. Các chính sách nguyên tử trong bản gốc được viết tay cho WebArena, nên SteP là ví dụ điển hình của việc phân rã tác vụ có cấu trúc tường minh. Trong bài toán đọc lịch sử, một chính sách cha có thể xác định mục tiêu tổng quát và gọi chính sách con chuyền đi tới khu vực chứa bản ghi. Khi đã mở đúng nơi, quyền điều khiển có thể quay lại cấp cha để tổng hợp. Khái niệm phân rã tác vụ làm rõ mối liên hệ với \command{branch} và \command{prune} của AgentOccam. Cây kế hoạch của AgentOccam gắn những mục tiêu con với các đoạn lịch sử, trong khi mỗi mục tiêu con vẫn sử dụng chính sách mô hình chung. Ở SteP, việc gọi chính sách con có thể đưa vào một tập chỉ dẫn chuyên biệt.
@@ -880,6 +879,13 @@ Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan và Shunyu Yao
 \emph{Reflexion: Language Agents with Verbal Reinforcement Learning}.
 Advances in Neural Information Processing Systems (NeurIPS), 2023.
 \url{https://arxiv.org/abs/2303.11366}.
+
+\bibitem{wei2022cot}
+Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter,
+Fei Xia, Ed Chi, Quoc V. Le và Denny Zhou.
+\emph{Chain-of-Thought Prompting Elicits Reasoning in Large Language Models}.
+Advances in Neural Information Processing Systems (NeurIPS), 2022.
+\url{https://arxiv.org/abs/2201.11903}.
 
 \end{bibsection}
 \end{thebibliography}
